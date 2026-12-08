@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {leftJoined,patrolReady,recruitLeft,leaveAfterReunion,newReunion,patrolAge} from './dist/first-reunion.mjs';
+import {weatherAt} from './dist/weather.mjs';
+const r=newReunion();
+assert(!leftJoined(r));assert(!leaveAfterReunion(r));assert.equal(patrolAge(r,90000),0);assert.equal(r.outdoorAt,null);
+assert(recruitLeft(r));assert(!recruitLeft(r));assert(leftJoined(r));assert(!patrolReady(r));
+assert.equal(weatherAt(patrolAge(r,130000)).rain,0);
+assert(leaveAfterReunion(r));assert(patrolReady(r));assert(!leaveAfterReunion(r));
+assert.equal(patrolAge(r,140000),0);assert.equal(weatherAt(patrolAge(r,159999)).rain,0);assert(weatherAt(patrolAge(r,160000)).rain>0);
+console.log('No time elapses before Left joins and the pair walks outside; rain starts after the normal delay');

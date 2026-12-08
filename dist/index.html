@@ -1,0 +1,1048 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4e0b3"><meta name="description" content="絵本のような3Dみかん町を走り、電気を復旧するゲーム。"><title>みかん電気研究所｜停電パトロール</title><link rel="icon" href="favicon.svg"><link rel="preload" href="fonts/Yomogi-Patrol.woff?v=44" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="town.css?v=116"><link rel="stylesheet" href="crane.css?v=50"><link rel="stylesheet" href="home.css?v=84"><link rel="stylesheet" href="yard-hoops.css?v=49"><link rel="stylesheet" href="transfer.css?v=51"><link rel="stylesheet" href="central-shops.css?v=117"><link rel="stylesheet" href="first-reunion.css?v=100"><link rel="stylesheet" href="orange-lab.css?v=64"><link rel="stylesheet" href="patrol-ending.css?v=119"><link rel="stylesheet" href="cave-stage.css?v=122"><link rel="stylesheet" href="stage3-lab.css?v=118"><link rel="stylesheet" href="live-stage.css?v=97"><link rel="stylesheet" href="bakery-power.css?v=101"><link rel="stylesheet" href="sky-stage.css?v=102"><link rel="stylesheet" href="somen.css?v=107"><link rel="stylesheet" href="kitchen-soup.css?v=108"><link rel="stylesheet" href="toast-game.css?v=109"><link rel="stylesheet" href="river-fishing.css?v=115"></head><body>
+<main id="game" aria-label="停電パトロール" inert>
+<div id="roofCheers" aria-label="町のみんなの おうえん" hidden>
+ <span class="roof-cheer" id="roofCheer1">ありがとう！<br>らいと・れふと！</span>
+ <span class="roof-cheer" id="roofCheer2">すてき！</span>
+ <span class="roof-cheer" id="roofCheer3">やったー！<br>電気がついた！</span>
+</div>
+<canvas id="city" aria-label="みかん町の3D画面"></canvas>
+<div class="grain"></div>
+<div id="weatherScene" aria-hidden="true"><div class="weather-cloud"></div><div class="weather-rain"></div><svg class="weather-bolt" viewBox="0 0 130 125"><path d="m101 0-22 36-19-8-20 29 16 3-25 36 13 1-32 28 15-27-16-4 22-27-14-5 34-43 18 8 14-27z"/></svg></div>
+<div id="weatherNote" role="status" aria-live="polite" hidden></div>
+<header class="top"><img src="favicon.svg" alt=""><div><small>ピカッと らいときょうだい</small><h1>停電<span>パトロール</span></h1></div><div class="power"><strong id="power">0 / 6</strong><span id="powerLabel">復旧エリア</span></div></header>
+<section class="mission" aria-label="現在の目的"><small id="mode">徒歩で巡回中</small><strong id="target"></strong><div class="mission-route"><span id="bambooDirection" aria-hidden="true" hidden>
+ <svg viewBox="0 0 36 36"><path class="guide-arrow" d="M18 4 31 18h-8v13H13V18H5Z"/><circle class="guide-arrived" cx="18" cy="18" r="6.5"/></svg>
+ </span><span id="route"></span></div><span id="ropeBalance" aria-hidden="true" hidden><i></i></span><span id="hoopScore" hidden>0 てん</span><button id="labReenter" type="button" hidden>研究所に 入る</button><button id="centralExtra" type="button" hidden>屋根を みる</button><p id="wireSafety" hidden>でんせんは さわらないで！</p></section>
+<aside class="tools" aria-label="地図・視点・きょうだい"><button id="map" class="map" aria-label="街の地図を開く"><canvas id="mini" width="180" height="150" aria-hidden="true"></canvas><span>街の地図</span></button>
+<button id="duo" class="duo" aria-label="先頭キャラクターを選ぶ">先頭をえらぶ</button><button id="resetView" class="reset-view" type="button" aria-label="カメラの視点を戻す"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-4 6-6 9-6s6 2 9 6c-3 4-6 6-9 6s-6-2-9-6Z"/><circle cx="12" cy="12" r="2.7"/></svg><span>視点を戻す</span></button><button id="nextStep" class="next-step" type="button">次どうする？</button><button id="gameMenu" class="game-menu" type="button">メニュー</button></aside><div id="toast" role="status"></div><p id="saveRuntimeError" class="save-tab-note" role="alert" hidden></p><div id="cupLuck" role="status" aria-atomic="true" hidden><span aria-hidden="true">✦</span><strong>運気上昇！</strong><span aria-hidden="true">✦</span></div>
+<div id="touch" role="group" aria-label="移動スティック。指で倒した方向に移動">
+ <div class="stick-face" aria-hidden="true">
+  <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="37"/><path d="M46 18l4-5 4 5M82 46l5 4-5 4M46 82l4 5 4-5M18 46l-5 4 5 4"/></svg>
+  <span class="stick-knob"><svg viewBox="0 0 40 40"><path d="M20 16q-1-6 7-7 1 6-7 7Z" fill="#89935a"/><path d="M11 21q2-7 10-6 8 0 8 7-1 7-9 7-9-1-9-8Z" fill="#e9a45c"/><path d="M15 21q1-3 3-3" fill="none" stroke="#ffe5ae" stroke-width="2"/></svg></span>
+ </div>
+</div>
+<div id="pulse" hidden><span id="pulseWord">光を待とう</span><div class="track"><i></i><b id="pulseDot"></b></div></div><div class="actions"><button id="interact" disabled>依頼を受ける</button><button id="driver">乗る</button></div>
+<div class="bottom"><span id="speed">徒歩</span><span class="keys">WASD / 矢印　 F 乗降　 E アクション　 C 先頭　 M 地図　 V 視点</span><button id="recover">拠点に戻る</button></div>
+</main>
+<dialog id="nextStepDialog" class="step-sheet" aria-labelledby="nextStepTitle">
+ <h2 id="nextStepTitle">次どうする？</h2>
+ <p id="nextStepText"></p><p id="nextStepDirection" class="step-direction" hidden></p>
+ <div class="step-actions"><button id="nextStepMenu" type="button">メニュー</button><button id="nextStepMap" type="button">街の地図をひらく</button><button id="nextStepClose" type="button" autofocus>とじる</button></div>
+ <button class="mission-restart" type="button" data-restart-missions>ミッションをやり直す</button>
+</dialog>
+<dialog id="missionReset" class="step-sheet" aria-labelledby="missionResetTitle">
+ <h2 id="missionResetTitle">最初からやり直す？</h2>
+ <p>この端末のミッションクリア情報と発電・収穫の進み具合をリセットします。キャッチャーのコインと景品は残ります。</p>
+ <div class="step-actions"><button id="missionResetCancel" type="button" autofocus>やめる</button><button id="missionResetConfirm" type="button">リセットする</button></div>
+ <p id="missionResetError" role="status" hidden>セーブを更新できませんでした。リセットは完了していません。</p>
+</dialog>
+<dialog id="opening" aria-labelledby="openingTitle" aria-describedby="openingText">
+ <div class="opening-page">
+  <div class="opening-label">ピカッと らいときょうだい</div>
+  <h2 id="openingTitle">停電<span>パトロール</span></h2>
+  <div class="opening-art" aria-hidden="true">
+   <svg viewBox="0 0 360 128" preserveAspectRatio="xMidYMid slice">
+    <path d="M0 93Q52 36 108 77t94-2q54-46 158 10v45H0Z" fill="#c5c99b"/>
+    <path d="M0 109q75-20 140 5t129-8q40-21 91-8v32H0Z" fill="#aeb889"/>
+    <path d="M0 115Q75 111 146 99t126 3q37 9 88-3v22q-48 7-90-2-67-17-123-6-66 10-147 13Z" fill="#c4a487"/>
+    <g stroke="#765a4c" stroke-width="2.2" stroke-linejoin="round">
+     <path d="M21 95V67l31-25 30 23v30Z" fill="#f5d2a5"/><path d="m18 68 33-30 35 27-9 5-26-20-25 22Z" fill="#ce958b"/><path d="M46 95V80a8 8 0 0 1 16 0v15" fill="#92a6a5"/>
+     <path d="M277 97V68l30-28 31 26v31Z" fill="#f5dec1"/><path d="m274 69 33-33 35 29-10 6-25-23-25 24Z" fill="#9daeb1"/><path d="M303 97V81a8 8 0 0 1 16 0v16" fill="#b68b82"/>
+    </g>
+    <path d="m96 105 11-2m9-1 11-2m96 5 11 2m9 2 11 2m95-2 10-1" fill="none" stroke="#fae3bd" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M31 31q6-11 17-6 6-16 21-7 10-1 12 11Z M277 28q4-11 12-7 5-12 15-5 13-4 16 12Z" fill="#fff1d3"/>
+   </svg>
+   <img src="characters/light.png?v=60" alt=""><img src="characters/left.png?v=60" alt="">
+  </div>
+  <section class="opening-letter" id="openingText" aria-label="みかん町からのおてがみ">
+   <p>でんきがきえてこまっています。<br>たすけてください。</p>
+   <p>ちずをみてしゅうりしてください。</p>
+  </section>
+  <div class="start-circuit" role="img" aria-label="乾電池、ランプとスイッチの回路。スイッチは切れています。">
+   <svg viewBox="0 0 280 100" aria-hidden="true">
+    <path class="wire" d="M38 39V25h86m32 0h86v48h-79m-44 0H38V57"/>
+    <g class="battery"><path d="M23 39h30M29 57h18"/><text x="62" y="48">でんち</text><text x="18" y="34">＋</text><text x="18" y="64">−</text></g>
+    <g class="lamp"><circle class="lamp-glass" cx="140" cy="25" r="16"/><path d="m131 17 18 16m0-16-18 16"/><path class="lamp-rays" d="M140 1v4m24 2-5 5m6 15h6m-55 0h-6m11-15-5-5"/><text x="177" y="17">ランプ</text></g>
+    <g class="circuit-contact"><circle cx="119" cy="73" r="4"/><circle cx="163" cy="73" r="4"/></g>
+    <path class="switch-line" d="M119 73h44"/>
+    <text class="circuit-label" x="140" y="94" text-anchor="middle">スイッチ</text>
+   </svg>
+  </div>
+  <button type="button" id="startGame" role="switch" aria-checked="false" aria-label="でんきをつけてゲームをはじめる" autofocus>
+   <span class="start-rocker" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M12 15a6 6 0 1 1 12 0c0 4-3 5-3 9h-6c0-4-3-5-3-9Z"/><path d="M15 27h6m-5 3h4M18 3v3m-9 1 2 2m16-2-2 2M6 15h3m18 0h3"/></svg></span>
+   <span class="start-word"><span id="startState" aria-hidden="true">OFF</span><span>スイッチをいれて はじめる</span></span>
+  </button>
+  <div id="saveTabError" class="save-tab-note" hidden><p id="saveTabText" role="alert"></p><button id="saveTabReload" type="button" hidden>読みなおす</button></div>
+  <div class="opening-options"><button id="openingMusic" type="button" data-sound-own aria-pressed="false">♫ 音楽を きく</button><button id="openingMenu" class="game-menu" type="button">メニュー</button></div>
+  <p class="playtest-links"><span id="playtestNotice" hidden>テストプレイ中。いつもの セーブは そのまま。<br></span><a id="playtestLink" href="?playtest=1">さいしょから テストする</a><br><button class="mission-restart" type="button" data-restart-missions>ミッションをやり直す</button></p>
+ </div>
+</dialog>
+<dialog id="labIntro" data-room="dark" data-solo="true" data-portals="off" aria-labelledby="introRoomTitle" aria-describedby="roomMessage">
+ <header class="room-heading"><small id="labChapter">さいしょのミッション</small><h2 id="introRoomTitle">まっくらな けんきゅうじょ</h2></header>
+ <div class="room-frame">
+  <svg class="room-art" viewBox="0 0 800 560" preserveAspectRatio="none" aria-hidden="true">
+   <defs>
+    <linearGradient id="roomFloor" x2="0" y2="1"><stop stop-color="#bc9a75"/><stop offset="1" stop-color="#dabb87"/></linearGradient>
+    <linearGradient id="roomWall" x2="0" y2="1"><stop stop-color="#f6dbab"/><stop offset="1" stop-color="#cfaa82"/></linearGradient>
+    <radialGradient id="bulbHole"><stop stop-color="#070707"/><stop offset=".28" stop-color="#252525"/><stop offset=".68" stop-color="#999"/><stop offset="1" stop-color="white"/></radialGradient>
+    <radialGradient id="roomGold"><stop stop-color="#fff1b1" stop-opacity=".30"/><stop offset=".55" stop-color="#ffe199" stop-opacity=".14"/><stop offset="1" stop-color="#ffdc81" stop-opacity="0"/></radialGradient>
+    <mask id="roomMask"><rect width="800" height="560" fill="white"/><g id="roomCone" transform="translate(336 340)"><ellipse rx="185" ry="185" fill="url(#bulbHole)"/></g></mask><mask id="roomMaskBuddy"><rect width="800" height="560" fill="white"/><g id="roomCone2" transform="translate(280 378)"><ellipse rx="151" ry="151" fill="url(#bulbHole)"/></g></mask>
+   </defs>
+   <path fill="#8c7168" d="M0 0h800v560H0z"/>
+   <path fill="url(#roomWall)" stroke="#73594f" stroke-width="6" d="M122 29h556v257H122z"/>
+   <path fill="#c6a286" stroke="#73594f" stroke-width="6" d="M0 13 122 29v257L0 480z M678 29 800 13v467L678 286z"/>
+   <path fill="url(#roomFloor)" stroke="#71584c" stroke-width="6" d="M122 286h556L800 480v80H0v-80z"/>
+   <path d="M166 288 104 560m159-272-34 272m122-272-3 272m108-272 20 272m79-272 46 272m53-272 79 272M101 323h597M78 362h646M49 409h707M13 467h773M0 527h800" fill="none" stroke="#8d674f" stroke-opacity=".36" stroke-width="2.5"/>
+   <path d="M126 277h548M7 464l112-181m562 0 112 181" fill="none" stroke="#936f57" stroke-width="9"/>
+   <path d="M463 284V154q0-49 54-49 55 0 55 49v130z" fill="#6e543f" stroke="#6a4b44" stroke-width="12"/>
+   <path class="room-door-inside" d="M470 283V155q0-43 47-43 47 0 47 43v128z" fill="#c58b58"/>
+   <path class="room-door-inside room-door-detail" d="M488 282V155m25 129V117m26 165V148" fill="none" stroke="#915d46" stroke-linecap="round" stroke-width="4"/>
+   <ellipse class="room-door-inside" cx="517" cy="161" rx="23" ry="27" fill="#acb890" stroke="#6c5547" stroke-width="4"/>
+   <circle class="room-door-inside" cx="548" cy="216" r="7" fill="#f2c96c" stroke="#765243" stroke-width="3"/>
+   <path class="room-door-outside" d="M470 283V155q0-43 47-43 47 0 47 43v128z" fill="#cce1d5"/>
+   <path class="room-door-outside" d="M470 233q35-34 94 5v45h-94z" fill="#a9bd82"/>
+   <!-- A picture-book electrical workshop. All click targets and the floor stay clear. -->
+   <g class="room-props" stroke="#795748" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M351 92h-30v45h-21v64h21m56 0h32v-52h32V90h-14" fill="none" stroke="#826957" stroke-width="8"/>
+    <path class="room-live leadwire" d="M351 92h-30v45h-21v64h21m56 0h32v-52h32V90h-14" fill="none" stroke="#b97b54" stroke-width="4"/>
+    <path d="M317 115h8m-8 13h8m-28 23h7m101 4h8m-8 22h8m25-55h7" fill="none" stroke="#9c816b" stroke-width="5"/>
+    <g class="room-board">
+     <rect x="151" y="53" width="142" height="78" rx="8" fill="#9a735a"/>
+     <rect x="157" y="59" width="130" height="66" rx="5" fill="#fff0c7" stroke="#ba9371" stroke-width="2"/>
+     <path d="M169 96v-3h22m16 0h15v18h-17m-24 0h-12V99m22-10v9m6-12v14m-16 11 15-7m-15 7h1m23 0h1" fill="none" stroke="#835c46" stroke-width="2.4"/>
+     <circle cx="243" cy="101" r="13" fill="#f9d48d" stroke-width="2.4"/>
+     <path d="m235 94 15 14m0-14-15 14m15-16 7-4" fill="none" stroke-width="2.2"/>
+     <path d="M220 78h51m-7 40h9" fill="none" stroke="#b39b76" stroke-width="1.8" stroke-dasharray="5 3"/>
+     <text x="168" y="78" stroke="none" fill="#6a4135">かいろず</text>
+    </g>
+    <path d="M153 206 280 203l26 17-8 21H153z" fill="#bc9472"/>
+    <path d="M153 222h145v23H153zm13 24h10v61h-10zm108 0h10v58h-10z" fill="#a37354"/>
+    <path d="M180 247h89v41h-89z" fill="#bd9070"/>
+    <path d="M185 254h37v26h-37zm41 0h37v26h-37z" fill="#aa7c5c" stroke-width="2.4"/>
+    <path d="M194 265h10m33 0h10" fill="none" stroke="#f7cd8a" stroke-width="3"/>
+    <g>
+     <path d="M160 164h62l14 11v36h-76z" fill="#75958c"/>
+     <rect x="163" y="170" width="61" height="40" rx="6" fill="#a0afa0"/>
+     <path d="M168 191a25 18 0 0 1 49 0v7h-49z" fill="#fff3ce" stroke-width="2.4"/>
+     <path d="m176 189 3 1m5-7 2 3m9-5v4m10-1-2 3m9 4-4 1" fill="none" stroke="#ae8965" stroke-width="1.4"/>
+     <path class="room-needle" d="M193 195l-13-4" fill="none" stroke="#a7523e" stroke-width="2.1"/>
+     <circle cx="193" cy="195" r="2.4" fill="#91664c" stroke="none"/>
+     <circle cx="173" cy="205" r="3" class="room-live led" fill="#6c6f60" stroke="none"/>
+     <circle cx="213" cy="204" r="3.5" fill="#ba8862" stroke-width="1.2"/>
+    </g>
+    <path d="M240 207q-14-8-6-17 7-7 17-2m1 16q17-6 12-15" fill="none" stroke="#824e49" stroke-width="2.5"/>
+    <path d="M246 187q-9-6-9-16 0-11 10-13 10 1 10 12 0 8-6 12v5z" fill="#f7e4b3" stroke-width="2.2"/>
+    <path d="M243 187h10m-10 4h8" fill="none" stroke-width="2.2"/>
+    <path d="M265 211v-27h11v26zm15 0v-23h10v23z" fill="#c88756" stroke-width="2.5"/>
+    <path d="M266 190h9m6 4h8" stroke="#f4d09a" stroke-width="2.5"/>
+    <text x="181" y="237" stroke="none" fill="#fff0ce">じっけんだい</text>
+    <path d="M618 115h36v155h-36z" fill="#8b8672" stroke-width="3"/>
+    <path d="M623 120h26v143h-26z" fill="#a6ab8e" stroke-width="2.6"/>
+    <path d="M626 148h20m-20 53h20m-20 50h20" fill="none" stroke="#788974" stroke-width="3"/>
+    <circle cx="631" cy="139" r="3.2" class="room-live led" stroke="none" fill="#706c5c"/>
+    <circle cx="642" cy="139" r="3.2" class="room-live led" stroke="none" fill="#706c5c"/>
+    <path d="m639 160-10 20h7l-4 13 13-21h-8z" fill="#e3b86c" stroke-width="1.4"/>
+    <path d="M629 221v16m5-16v16m5-16v16m5-16v16" fill="none" stroke="#778d76" stroke-width="1.7"/>
+    <g class="room-side-notice" transform="translate(18 111) skewY(21)">
+     <path d="M15 8h67v57H15z" fill="#6b8c98"/>
+     <path d="M19 12h59v49H19z" fill="#a7c0c2" stroke-width="1.4"/>
+     <path d="M27 22h25m-25 7h42m-42 7h25m-25 14h40m-18 5h18" fill="none" stroke="#63818b" stroke-width="1.4"/>
+     <path d="m64 36-8 10h6l-4 8 11-12h-6z" fill="#f1d89c" stroke-width="1.1"/>
+    </g>
+    <path d="M694 222l71 42v33l-71-43z" fill="#8c6854"/>
+    <path d="M690 217l16-6 72 41-13 9z" fill="#be9871"/>
+    <path d="M711 228v-17q0-11 13-10 13 1 13 15v21z" fill="#84a899"/>
+    <path d="M713 228v-10m8 15v-11m10 15v-11" fill="none" stroke="#d5c59a" stroke-width="2.4"/>
+    <path d="M695 310q33-15 43 4 8 13-19 15-13-1-11-9 4-9 24-3 13 5 19 1" fill="none" stroke="#ae6b52" stroke-width="3"/>
+   </g>
+   <ellipse cx="403" cy="418" rx="115" ry="49" fill="#9ba888" stroke="#6f8266" stroke-width="4" opacity=".81"/>
+   <ellipse cx="403" cy="418" rx="101" ry="38" fill="none" stroke="#ede0af" stroke-width="3" stroke-dasharray="8 8"/>
+   <path d="M365 61q35-22 70 0l-11 33h-50z" fill="#98785b" stroke="#73594f" stroke-width="4"/>
+   <ellipse class="room-ceiling-lamp" cx="400" cy="94" rx="27" ry="13" fill="#b1a18b" stroke="#73594f" stroke-width="4"/>
+   <ellipse class="room-lamp-glow" cx="400" cy="109" rx="155" ry="116" fill="url(#roomGold)"/>
+<g class="transfer-floor"><ellipse cx="649" cy="453" rx="95" ry="23" fill="#7b979b" stroke="#607679" stroke-width="5"/><ellipse cx="649" cy="449" rx="82" ry="19" fill="#5e8390"/><ellipse cx="649" cy="449" rx="75" ry="15" fill="none" stroke="#b9eff1" stroke-width="3"/></g>
+   <g mask="url(#roomMask)"><rect class="room-darkness" width="800" height="560" fill="#10101e" mask="url(#roomMaskBuddy)"/></g>
+  </svg>
+  <img class="room-actor" id="roomLeft" src="characters/left.png?v=60" alt="">
+  <img class="room-actor" id="roomLight" src="characters/light.png?v=60" alt="">
+  <button type="button" id="labWallSwitch" aria-label="丸いかべのスイッチを押す" aria-pressed="false">スイッチ</button>
+  <div id="labPowerPanel" hidden aria-label="ひだりの かべの でんきばん">
+   <button type="button" id="labKnife" aria-label="ひだりの ナイフスイッチを きる" aria-pressed="false"><svg viewBox="0 0 64 42" aria-hidden="true"><rect x="6" y="4" width="52" height="34" rx="7" fill="#e0aa72" stroke="#764733" stroke-width="2"/><circle cx="15" cy="28" r="4" fill="#794735"/><circle cx="49" cy="28" r="4" fill="#794735"/><path class="knife-arm" d="M15 28h34" fill="none" stroke="#693e32" stroke-width="6" stroke-linecap="round"/><path class="knife-arm" d="M41 28h10" stroke="#bb6348" stroke-width="7" stroke-linecap="round"/></svg></button>
+   <button type="button" id="labFuse" aria-label="ヒューズを こうかん" hidden><svg viewBox="0 0 64 42" aria-hidden="true"><rect x="10" y="12" width="44" height="18" rx="8" fill="#ffcf77" stroke="#774c3a" stroke-width="2"/><path d="M14 16v10m36-10v10" stroke="#a37050" stroke-width="7"/><path d="M22 21h20" stroke="#fff6cf" stroke-width="3" stroke-linecap="round"/></svg></button>
+  </div>
+  <button type="button" id="labBench" hidden>竹のじっけん</button>
+  <button type="button" id="labOrange" hidden>みかん電池の じっけん</button>
+  <button type="button" id="labSpare" hidden><img src="props/spare-bulb.png?v=37" alt="" width="64" height="64"><span>ひろう</span></button>
+  <button type="button" class="transfer-button" id="labTransfer" aria-disabled="true" hidden><svg viewBox="0 0 42 31" aria-hidden="true"><ellipse cx="21" cy="23" rx="18" ry="6" fill="#7897a4" stroke="#506d7b" stroke-width="2"/><ellipse cx="21" cy="20" rx="15" ry="5" fill="#437386" stroke="#a9e8ed" stroke-width="2"/><path d="M12 19V8m9 9V3m9 16V8" stroke="#f2ffff" stroke-width="2" stroke-linecap="round"/></svg><span>じたくへ てんそう</span></button>
+  <button type="button" id="labDoor" aria-disabled="true">カギが かかっている</button>
+ </div>
+ <div class="room-controls"><div id="roomStick" role="group" aria-label="部屋の中を移動するスティック"><div class="stick-face" aria-hidden="true"><span class="stick-knob">✦</span></div></div><div class="room-caption"><p id="roomMessage" role="status">あたりは まっくら。まるい かべのスイッチを さがそう。</p></div></div>
+<details id="labNextStep" class="inline-next"><summary>次どうする？</summary><p aria-live="polite"></p></details>
+<div class="transfer-flare" aria-hidden="true"><svg viewBox="0 0 290 190" fill="none"><ellipse cx="145" cy="146" rx="110" ry="32" stroke="#66e5f5" stroke-width="8" opacity=".48"/><ellipse cx="145" cy="146" rx="109" ry="31" stroke="#e8ffff" stroke-width="2"/><ellipse cx="145" cy="146" rx="75" ry="21" stroke="#a4eaf1" stroke-width="2" stroke-dasharray="8 6"/><g class="transfer-lines" stroke="#dbfcff" stroke-linecap="round" stroke-width="4"><path d="M60 142V15M103 153V7M145 159V0M187 153V7M230 142V15"/></g><g fill="#e1fcff"><circle cx="79" cy="60" r="2"/><circle cx="214" cy="68" r="2"/><circle cx="120" cy="97" r="2.8"/><circle cx="170" cy="55" r="2.8"/></g></svg></div>
+</dialog>
+<dialog id="bigMap"><div class="dialogbar"><h2>みかん町の地図</h2><button id="closeMap">閉じる</button></div><canvas id="overview" width="540" height="445" aria-label="街の地図：修理先と現在地"></canvas><p id="mapPowerGuide" hidden>竹を切って町に電気を届けよう</p><div id="pick"></div><button id="mapHoops" type="button">うらにわの バスケ</button><button id="mapHome" type="button">じたくの ばしょ</button><button id="mapArcade" type="button">ゲームセンターの ばしょ</button><button id="mapCave" type="button" hidden>ステージ2：地下へ</button><button id="mapFishing" type="button" hidden>🎣 川の つりば</button><button id="mapGrill" type="button" hidden>川べの やきば</button><button id="mapFishLog" type="button" hidden>さかなずかん</button><button id="mapRematch" type="button" hidden>魔王に 再挑戦</button><p>黄色＝停電中、緑＝復旧済み、白＝あなた。修理先を選ぶと、進む方向が表示されます。</p></dialog>
+<dialog id="residentTalk" aria-labelledby="residentName" aria-describedby="residentWords">
+ <div class="complete resident-note"><small>みかん町の おともだち</small><h2 id="residentName"></h2><p id="residentWords"></p><div id="residentKiss"></div><div class="resident-actions"><button id="talkAccept" type="button" hidden></button><button id="closeTalk" type="button" autofocus>とじる</button></div></div>
+</dialog>
+<dialog id="leaderPick" aria-labelledby="leaderTitle">
+ <div class="complete"><small>パトロールの なかま</small><h2 id="leaderTitle">だれを せんとうにする？</h2>
+ <div class="leader-grid" role="group" aria-label="先頭キャラクター">
+  <button type="button" data-leader="0">らいと</button><button type="button" data-leader="1">れふと</button><button type="button" data-leader="2">みかんくん</button>
+ </div>
+ <p id="leaderNote"></p><div class="resident-actions"><button id="closeLeader" type="button">とじる</button><button id="dismissMikan" type="button" hidden>みかんくんと お別れ</button></div>
+ </div>
+</dialog>
+<dialog id="generationLab" aria-labelledby="genTitle">
+ <div class="dialogbar"><div><small>しぜんの 力で でんきを つくる</small><h2 id="genTitle"></h2></div><button id="genClose" type="button">まちへ もどる</button></div>
+ <div id="genDrawing"></div>
+ <div class="orange-actions"><button id="genStep" type="button"></button><button id="genRetry" type="button">やりなおす</button></div>
+ <p id="genNote" role="status"></p>
+</dialog>
+<dialog id="orangeHouse" aria-labelledby="houseOrangeTitle">
+ <div class="dialogbar"><div><small>みかんの 木の おうち</small><h2 id="houseOrangeTitle">おおきな みかんの でんき</h2></div><button id="houseOrangeClose" type="button">そとへ でる</button></div>
+ <div id="houseOrangeDrawing"></div>
+ <div class="orange-actions"><button type="button" data-house-cell="copper">どうの いたを さす</button><button type="button" data-house-cell="zinc">あえんの いたを さす</button></div>
+ <div class="orange-house-lines" aria-label="どうせんの つなぎかた">
+  <button type="button" data-house-cell="red-copper">あか → どう ＋</button><button type="button" data-house-cell="red-zinc">あか → あえん −</button>
+  <button type="button" data-house-cell="black-copper">くろ → どう ＋</button><button type="button" data-house-cell="black-zinc">くろ → あえん −</button>
+ </div>
+ <div class="orange-actions"><button type="button" data-house-cell="switch">スイッチを いれる</button><button id="houseOrangeRetry" type="button">やりなおす</button></div>
+ <p id="houseOrangeNote" role="status"></p>
+ <p class="orange-info">ゲームの中の ふしぎな みかんだよ。</p>
+</dialog>
+<dialog id="bambooCircuit" aria-labelledby="bambooTitle" aria-describedby="bambooHint">
+ <div class="bamboo-workbench">
+  <small>研究所の じっけんだい</small>
+  <h2 id="bambooTitle">竹のランプを ともそう</h2>
+  <p>さっき切った竹を、<wbr>光の通り道にしよう。</p>
+  <div id="bambooBoard" class="bamboo-board">
+   <div class="bamboo-live" aria-hidden="true"></div>
+   <svg class="bamboo-battery" viewBox="0 0 36 42" role="img" aria-label="電池">
+    <path d="M11 8V4h14v5M7 8Q18 6 29 9v27q-10 4-22 0Z" fill="#d9a758" stroke="#524630" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M8 16h20v14H8Z" fill="#f5e8b5"/><path d="M18 18v9m-4-4h8" fill="none" stroke="#625334" stroke-width="2.2" stroke-linecap="round"/>
+   </svg>
+   <div id="bambooTiles" role="group" aria-label="竹を回す"></div>
+   <svg id="bambooLamp" viewBox="0 0 44 50" role="img" aria-label="ランプは消えている">
+    <path class="bamboo-rays" d="M22 3v4M5 7l4 4m30-4-4 4M3 23h4m30 0h4" fill="none" stroke="#d3892b" stroke-width="2.6" stroke-linecap="round"/>
+    <path class="bamboo-bulb" d="M22 11c-12 0-15 11-9 18 2 2 3 4 3 7h12c0-3 1-5 3-7 6-7 3-18-9-18Z" fill="#c0bba5" stroke="#625334" stroke-width="2.4"/>
+    <path d="M16 36h12v6l-3 3h-6l-3-3Z" fill="#aa8862" stroke="#625334" stroke-width="2.4" stroke-linejoin="round"/>
+   </svg>
+  </div>
+  <p id="bambooHint" role="status" aria-live="polite"></p>
+  <div class="bamboo-controls">
+   <button type="button" id="bambooPower" aria-pressed="false">スイッチを入れる</button>
+   <button type="button" id="bambooRetry">やりなおす</button>
+   <button type="button" id="bambooNext" hidden>研究所に もどる</button>
+  </div>
+  <p class="bamboo-disclaimer">ゲームの中の ふしぎな回路だよ。</p>
+ </div>
+</dialog>
+<dialog id="orangeLab" aria-labelledby="orangeTitle">
+ <div class="dialogbar"><div><small>けんきゅうじょの じっけんだい</small><h2 id="orangeTitle">みかん電池</h2></div><button id="orangeClose" type="button">研究所に もどる</button></div>
+ <svg id="orangeDrawing" viewBox="0 0 420 170" role="img"></svg>
+ <div class="orange-actions" aria-label="みかん電池を つくる">
+  <button type="button" data-cell="fruit">みかんを おく</button>
+  <button type="button" data-cell="copper">どうの いた（＋）</button>
+  <button type="button" data-cell="zinc">あえんの いた（−）</button>
+  <button type="button" data-cell="wire">どうせんを つなぐ</button>
+  <button type="button" data-cell="extra">みかんを つなぎたす</button>
+ </div>
+ <div class="orange-actions orange-device" aria-label="ためす そうち">
+  <button type="button" data-cell="led" aria-pressed="true">LED</button>
+  <button type="button" data-cell="tone" aria-pressed="false">メロディ</button>
+  <button type="button" id="orangeSound" hidden>♪ もういちど きく</button>
+ </div>
+ <p id="orangeNote" role="status"></p>
+ <p class="orange-info">ゲームの中の実験だよ。ほんものでは、みかんや使う部品で光り方が変わるよ。実験したみかんは食べないでね。 <a href="https://www.imperial.ac.uk/be-inspired/schools-outreach/secondary-schools/stem-in-action/energy-and-sustainability/fruit-battery--activity/" target="_blank" rel="noopener noreferrer">果物電池のしくみ（英語）</a></p>
+</dialog>
+<dialog id="finish"><div class="complete"><small>あかりが戻った日</small><h2>みかん町、全エリア復旧！</h2><p>らいととれふとで街を巡って、また依頼に挑戦できるよ。</p><div class="finishActions"><button id="closeFinish">街を走る</button></div></div></dialog>
+<dialog id="craneRoom" aria-labelledby="craneTitle">
+ <div class="dialogbar"><h2 id="craneTitle">みかんゲームセンター</h2><button id="craneClose" type="button">まちへ もどる</button></div>
+ <div id="craneHost"></div>
+</dialog>
+<dialog id="homeRoom" data-portals="off" aria-labelledby="homeTitle">
+ <div class="dialogbar"><div><h2 id="homeTitle"><span>らいときょうだいの</span><span>じたく</span></h2><p id="homePowerState"></p></div><button id="homeClose" type="button">まちへ もどる</button></div>
+ <details id="homeNextStep" class="inline-next"><summary>次どうする？</summary><p aria-live="polite"></p></details>
+ <div id="homeKitchen">
+ <svg id="homeScene" viewBox="0 0 560 320" role="img" aria-label="冷蔵庫と電子レンジと電気ポットのあるキッチン。左の壁にブレーカー。">
+  <defs>
+   <pattern id="homeWall" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#f5d9b0"/><circle cx="8" cy="8" r="1.7" fill="#fff0cb"/><path d="M11 4v8" stroke="#eed0a3" opacity=".65"/></pattern>
+   <pattern id="homeTile" width="31" height="21" patternUnits="userSpaceOnUse"><rect width="31" height="21" fill="#b5d4c7"/><path d="M0 0h31v21" stroke="#edf0d6" fill="none" stroke-width="2"/></pattern>
+   <radialGradient id="homeGlow"><stop stop-color="#fff0ac" stop-opacity=".74"/><stop offset="1" stop-color="#fff0ac" stop-opacity="0"/></radialGradient>
+   <linearGradient id="homeDoorPaint" x1="0" x2="1" y2=".2"><stop stop-color="#93b9bd"/><stop offset="1" stop-color="#b9dad5"/></linearGradient>
+  </defs>
+  <rect width="560" height="320" fill="url(#homeWall)"/>
+  <path d="M0 0 69 40v211L0 284Z" fill="#d9a77e" stroke="#92634b" stroke-width="2"/>
+  <path d="M69 250h491v70H0v-36Z" fill="#d5a370" stroke="#9c674e" stroke-width="2"/>
+  <path d="M0 298l131-45m17 67 76-67m66 67 31-67m133 67-37-67M29 281h531M2 305h558" stroke="#9e6e56" opacity=".6" fill="none"/>
+  <ellipse class="home-glow" cx="288" cy="34" rx="126" ry="86" fill="url(#homeGlow)"/>
+  <path d="M287 0v13m-24 19q4-21 24-21t24 21Z" fill="#cf8b69" stroke="#805744" stroke-width="2"/>
+  <ellipse cx="287" cy="33" rx="25" ry="7" fill="#fff1ba" stroke="#8f6b51" stroke-width="2" class="home-lamp"/>
+  <rect x="279" y="53" width="132" height="88" rx="6" fill="#f4e3ba" stroke="#8e6e56" stroke-width="3"/>
+  <rect x="288" y="61" width="113" height="71" rx="4" fill="#acd5da" stroke="#896a57" stroke-width="2"/>
+  <path d="M291 117q22-29 45-9 24-26 63-8v29H291z" fill="#9cb98a"/>
+  <path d="M344 62v68m-55-32h111" stroke="#fff0cf" stroke-width="4"/>
+  <path d="M274 53q19 6 27 1l12 80q-17-15-40 1Zm145 0q-19 6-27 1l-12 80q17-15 40 1Z" fill="#dc9b93" stroke="#a46d69" stroke-width="2"/>
+  <path d="M236 146h324v65H236z" fill="url(#homeTile)" stroke="#6b8272" stroke-width="1.5"/>
+  <path d="M236 216l19-18h305v18Z" fill="#f4dcad" stroke="#825d4d" stroke-width="2"/>
+  <path d="M241 218h319v51H241Z" fill="#c58e67" stroke="#825d4d" stroke-width="2"/>
+  <path d="M282 230h55v36h-55zm63 0h55v36h-55zm63 0h55v36h-55zm63 0h55v36h-55z" fill="#dfaa78" stroke="#936646" stroke-width="2"/>
+  <path d="M304 234h13m48 0h13m49 0h13m49 0h13" stroke="#694d40" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="288" cy="287" rx="85" ry="18" fill="#e5b5a8" stroke="#a77a6a" stroke-width="2" stroke-dasharray="3 4"/>
+  <g data-home-appliance="breaker">
+   <path d="M17 68 53 80v54l-36-8Z" fill="#a7c0a4" stroke="#517062" stroke-width="3"/>
+   <path d="M25 82 46 88v31l-21-5Z" fill="#536764"/>
+   <rect class="home-lever" x="28" y="88" width="15" height="11" rx="3" fill="#ffe9a6"/>
+  </g>
+  <g data-home-appliance="fridge" class="home-fridge-art">
+   <ellipse cx="167" cy="265" rx="53" ry="7" fill="#74594e" opacity=".21"/>
+   <image class="fridge-render fridge-closed" x="64" y="86" width="173" height="201" href="props/kitchen-fridge-closed.webp?v=50"/>
+   <image class="fridge-render fridge-open" x="64" y="86" width="173" height="201" href="props/kitchen-fridge-open.webp?v=50"/>
+   <foreignObject x="64" y="86" width="173" height="201" class="fridge-gl"><canvas id="homeFridgeCanvas" aria-hidden="true"></canvas></foreignObject>
+   <rect x="73" y="104" width="152" height="165" fill="transparent"/>
+  </g>
+  <g data-home-appliance="micro">
+   <rect x="267" y="151" width="123" height="53" rx="7" fill="#d39798" stroke="#845b62" stroke-width="3"/>
+   <rect x="273" y="159" width="86" height="37" rx="5" fill="#5d6b67"/>
+   <rect class="home-micro-lit" x="277" y="162" width="78" height="30" rx="3" fill="#f3b969"/>
+   <path d="M283 183h63" stroke="#fff4d3" opacity=".45"/><circle cx="375" cy="171" r="6" fill="#ffe4b0"/><circle cx="375" cy="188" r="3" fill="#774e5a"/>
+  </g>
+  <g data-home-appliance="kettle">
+   <path d="M438 174q-5-24 16-24 21 0 18 24m-39 0-13-14 14-3" fill="none" stroke="#5a7864" stroke-width="5"/>
+   <path d="M427 173q12-16 33-12 15 6 17 32v7h-54v-8q0-12 4-19Z" fill="#99b78b" stroke="#4f705d" stroke-width="3"/>
+   <path d="M436 161q3-10 14-9l8 9Z" fill="#e7d4a5" stroke="#5d7664" stroke-width="2"/>
+   <path d="M428 200h44" stroke="#796159" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <path class="home-steam" d="M431 153q-11-8-2-15t0-17m14 28q-10-8-2-13t0-14" stroke="#fff4df" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M485 197v-11h26v11Z" fill="#d99093" stroke="#875a5f" stroke-width="2"/>
+  <g class="transfer-floor"><ellipse cx="494" cy="288" rx="49" ry="14" fill="#78979b" stroke="#5e7076" stroke-width="2"/><ellipse cx="494" cy="285" rx="43" ry="11" fill="#547e8b"/><ellipse cx="494" cy="285" rx="37" ry="8" fill="none" stroke="#b9eff1"/></g>
+  <image id="homeWaitingLeft" data-home-appliance="recruit" href="characters/left.png?v=60" x="339.8333" y="220.3333" width="59.3333" height="72.6667" hidden/>
+  <path class="home-dim" d="M0 0h560v320H0Z" fill="#262941"/>
+ </svg>
+ <button type="button" id="homeRecruit" hidden>れふとを なかまにする</button>
+ <div class="home-controls">
+  <button id="homeFridge" type="button" aria-expanded="false" aria-controls="homeDrinks">れいぞうこを あける</button><button id="homeBreaker" type="button" aria-pressed="true" hidden>ブレーカーを さげる</button>
+  <button id="homeKettle" type="button" hidden>お湯をわかす</button><button id="homeMicro" type="button" hidden>電子レンジであたためる</button>
+ </div>
+ <div id="homeDrinks" role="group" aria-labelledby="homeDrinkQuestion" hidden>
+  <p id="homeDrinkQuestion">なにをのむ？</p>
+  <button id="homeWater" type="button">みず</button><button id="homeJuice" type="button">ジュース</button><button id="homeTea" type="button">おちゃ</button>
+ </div>
+ <button type="button" class="transfer-button" id="homeTransfer" aria-disabled="true" hidden><svg viewBox="0 0 42 31" aria-hidden="true"><ellipse cx="21" cy="23" rx="18" ry="6" fill="#7897a4" stroke="#506d7b" stroke-width="2"/><ellipse cx="21" cy="20" rx="15" ry="5" fill="#437386" stroke="#a9e8ed" stroke-width="2"/><path d="M12 19V8m9 9V3m9 16V8" stroke="#f2ffff" stroke-width="2" stroke-linecap="round"/></svg><span>けんきゅうじょへ てんそう</span></button>
+ <div id="homeHotChoices" role="group" aria-label="お湯でつくるもの" hidden>
+  <button type="button" id="homeSoup">スープをのむ</button>
+  <button type="button" id="homeNoodles">カップ麺を食べる</button>
+ </div>
+ <section id="homeCooking" hidden aria-labelledby="soupTitle">
+  <h3 id="soupTitle">おやつキッチン</h3>
+  <p class="soup-recipe">しゅうかくやさいの あったかスープ</p>
+  <p id="soupHint" role="status" tabindex="-1"></p>
+  <button type="button" id="soupStart">やさいスープを つくる</button>
+  <div id="soupPicks" role="group" aria-label="スープの やさい" hidden></div>
+  <svg id="soupPlate" viewBox="0 0 280 107" aria-hidden="true" hidden>
+   <ellipse cx="172" cy="89" rx="68" ry="9" fill="#d6bda0"/>
+   <g class="soup-pot"><path d="M126 58q-20-6-19 4 1 8 20 9m85-13q20-6 19 4-1 8-20 9" fill="none" stroke="#8a5546" stroke-width="4"/>
+   <path d="M124 56v10q3 23 18 23h57q15 0 18-23V56" fill="#d77355" stroke="#895649" stroke-width="3"/>
+   <ellipse cx="170.5" cy="56.5" rx="47" ry="12" fill="#ffd78d" stroke="#895649" stroke-width="3"/>
+   <path class="soup-carrot" d="m151 52 8-3 7 7-9 4zm20 7 7-2 6 5-8 2" fill="#e97338"/>
+   <path class="soup-pumpkin" d="m182 51 9-1 6 5-9 4zm-45 6 5-2 6 3-5 3" fill="#e6a53a" stroke="#98783f" stroke-width="1"/>
+   <path class="soup-steam" d="M154 47q-8-8 0-15t1-16m25 27q6-7 1-13t1-14" stroke="#fff7db" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+   <g class="soup-jug" transform="translate(67 31)"><path d="M2-5h25l12 7-12 3v17H3Z" fill="#a3c6a9" stroke="#52765e" stroke-width="3"/><path d="M2-1q-17-1-13 10 3 9 14 8" fill="none" stroke="#52765e" stroke-width="3"/><path class="soup-flow" d="M39 2q24 7 40 24" fill="none" stroke="#7ac2d8" stroke-width="4" stroke-dasharray="5 4" stroke-linecap="round"/></g>
+  </svg>
+  <div class="soup-actions"><button type="button" id="soupBoil" hidden>ポットで おゆを わかす</button><button type="button" id="soupPour" hidden>長おしで おゆを そそぐ</button><button type="button" id="soupBack" hidden>やめる</button></div>
+  <progress id="soupMeter" aria-label="そそいだ おゆの りょう" max="1" value="0" hidden></progress>
+ </section>
+ <button id="openToastGame" type="button" hidden>ふたりの トーストを やく</button>
+ <p id="homeStatus" aria-live="polite"></p>
+ </div>
+ <section id="homeToastGame" hidden aria-labelledby="toastTitle">
+  <h3 id="toastTitle" tabindex="-1">ふたりの こんがりトースト</h3>
+  <p id="toastGuide"></p>
+  <div id="toastStage" data-gl="fallback">
+   <canvas id="toastCanvas" aria-label="まな板、食パンとトースターの3D調理台"></canvas>
+   <canvas id="toastSoftCanvas" aria-label="まな板、食パンとトースターの3D調理台"></canvas>
+   <div class="toast-fallback">
+    <button type="button" id="toastFallbackBread" aria-label="まな板の パン"><img src="props/kitchen-library/board.jpg" alt="" loading="lazy"><img src="props/kitchen-library/bread.jpg" alt="" loading="lazy"></button>
+    <button type="button" id="toastFallbackAppliance" aria-label="トースター"><img src="props/kitchen-library/toaster.jpg" alt="" loading="lazy"><span class="toast-fallback-pop" aria-hidden="true">🍞 🍞</span></button>
+   </div>
+  </div>
+  <div id="toastTimer" aria-hidden="true" hidden><div id="toastMeter"></div><div><span>まだ</span><b>こんがり</b><span>やきすぎ</span></div></div>
+  <strong id="toastHeatKey" hidden></strong>
+  <p id="toastResult" role="status" hidden></p>
+  <div class="toast-actions"><button id="toastAction" type="button">パンを いれる</button><button id="toastRetry" type="button" hidden>もういちど やく</button><button id="toastBack" type="button">キッチンに もどる</button></div>
+ </section>
+ <section id="homeMealScene" hidden aria-labelledby="homeMealTitle">
+  <h3 id="homeMealTitle" tabindex="-1">ふたりで ひとやすみ</h3>
+  <svg viewBox="0 0 560 280" role="img" aria-labelledby="homeMealArtTitle">
+   <title id="homeMealArtTitle"></title>
+   <defs>
+    <pattern id="mealWall" width="32" height="25" patternUnits="userSpaceOnUse"><rect width="32" height="25" fill="#f3dbad"/><circle cx="8" cy="8" r="1.5" fill="#fff2c9"/><circle cx="23" cy="18" r="1.6" fill="#fff2c9"/></pattern>
+    <g id="mealMug"><path d="M24 9q12-6 11 5-1 9-11 8" fill="none" stroke="#a56553" stroke-width="3"/><path d="M2 7h24l-2 17q-1 4-5 4H9q-5 0-6-5Z" fill="#f2c394" stroke="#9a6855" stroke-width="2"/><ellipse cx="14" cy="8" rx="12" ry="3.5" fill="#e5a959" stroke="#b78461" stroke-width="1.7"/><path d="M6 15v7" stroke="#ffeacc" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="mealRamen"><path d="M6 7h46l-7 27H13Z" fill="#fff3cc" stroke="#956c53" stroke-width="2"/><path d="M9 16h40l-2 8H12Z" fill="#d48c72"/><ellipse cx="29" cy="7" rx="23" ry="7" fill="#f6c078" stroke="#956c53" stroke-width="2"/><path d="M18 8q-5-4 2-4l7 3q6 4 7-2l8 3" fill="none" stroke="#fff1ae" stroke-width="2"/><path d="m18 18 5 3 6-3 6 3 5-3" fill="none" stroke="#885645" stroke-width="1.5"/></g>
+   </defs>
+   <rect width="560" height="280" fill="url(#mealWall)"/>
+   <rect x="230" y="27" width="100" height="97" rx="8" fill="#a4ccd2" stroke="#99765e" stroke-width="5"/>
+   <path d="M235 97q28-37 52 0 17-18 39-6v28h-91Z" fill="#a5bb8b"/>
+   <path d="M280 30v91m-47-53h94" stroke="#f9edcc" stroke-width="4"/>
+   <path d="M228 28q14 6 27 1l-13 87q-6-8-20 3Zm104 0q-14 6-27 1l13 87q6-8 20 3Z" fill="#d79b95" stroke="#a36964" stroke-width="2"/>
+   <rect y="205" width="560" height="75" fill="#d9ad78"/>
+   <path d="M0 248h560M86 280l90-75m85 75 13-75m132 75-53-75" stroke="#9f755b" fill="none" opacity=".48"/>
+   <g class="meal-person"><image href="characters/light.png?v=60" x="115" y="60" width="128" height="167"/>
+   <image href="characters/left.png?v=60" x="317" y="54" width="128" height="167"/></g>
+   <path d="M105 191h350l30 18-12 53h-19v-45H106v45H87l-12-53Z" fill="#ae785c" stroke="#815d4f" stroke-width="3"/>
+   <path d="M105 188h350l30 20H75Z" fill="#edc897" stroke="#9a7058" stroke-width="3"/>
+   <path d="M75 208h410v11H75Z" fill="#ce986f" stroke="#916348" stroke-width="2"/>
+   <g class="meal-soup">
+    <ellipse cx="179" cy="201" rx="22" ry="5" fill="#c5af9f"/><ellipse cx="381" cy="201" rx="22" ry="5" fill="#c5af9f"/>
+    <g transform="translate(166 169)"><g class="meal-sip"><ellipse cx="4" cy="21" rx="7" ry="6" fill="#f7d1a7" stroke="#a16e52"/><use href="#mealMug"/><path class="meal-steam" d="M12-1q-7-5-2-10t1-9m9 17q5-7 0-10" fill="none" stroke="#fff6dc" stroke-width="2.8" stroke-linecap="round"/></g></g>
+    <g transform="translate(367 169)"><g class="meal-sip other"><ellipse cx="4" cy="21" rx="7" ry="6" fill="#f7d1a7" stroke="#a16e52"/><use href="#mealMug"/><path class="meal-steam" d="M12-1q-7-5-2-10t1-9m9 17q5-7 0-10" fill="none" stroke="#fff6dc" stroke-width="2.8" stroke-linecap="round"/></g></g>
+   </g>
+   <g class="meal-noodles">
+    <use href="#mealRamen" x="150" y="169"/><use href="#mealRamen" x="351" y="169"/>
+    <path class="meal-steam" d="M170 163q-7-6 0-12t0-10m211 22q-7-6 0-12t0-10" stroke="#fff7dd" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <g class="meal-pour" transform="translate(202 139) rotate(-22)"><path d="M9 17q-6-14 10-14 14 0 14 12m-4 5 9-5" fill="none" stroke="#557767" stroke-width="4"/><path d="M7 13q10-8 22 0 6 4 6 18H3q0-8 4-18Z" fill="#a9ba8d" stroke="#5e7260" stroke-width="2"/><path d="M6 15-6 11-1 23h4" fill="#a9ba8d" stroke="#5e7260" stroke-width="2"/><path d="M-5 14q-12 15-17 30" fill="none" stroke="#8acbd8" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="meal-slurp" fill="none" stroke-linecap="round"><path d="m202 165-35-16m34 19-34-16m237 13-35-17m34 20-34-17" stroke="#9f644f" stroke-width="2.3"/><path d="M174 151q7 9 3 16t3 14m-1-29q6 10 3 18t3 11m191-32q4 10 1 17t4 14m0-29q6 10 1 18t3 10" stroke="#df9e58" stroke-width="2.4"/></g>
+   </g>
+  </svg>
+  <p id="homeMealWords" role="status"></p>
+  <button type="button" id="homeMealBack">キッチンに もどる</button>
+ </section>
+
+<div class="transfer-flare" aria-hidden="true"><svg viewBox="0 0 290 190" fill="none"><ellipse cx="145" cy="146" rx="110" ry="32" stroke="#66e5f5" stroke-width="8" opacity=".48"/><ellipse cx="145" cy="146" rx="109" ry="31" stroke="#e8ffff" stroke-width="2"/><ellipse cx="145" cy="146" rx="75" ry="21" stroke="#a4eaf1" stroke-width="2" stroke-dasharray="8 6"/><g class="transfer-lines" stroke="#dbfcff" stroke-linecap="round" stroke-width="4"><path d="M60 142V15M103 153V7M145 159V0M187 153V7M230 142V15"/></g><g fill="#e1fcff"><circle cx="79" cy="60" r="2"/><circle cx="214" cy="68" r="2"/><circle cx="120" cy="97" r="2.8"/><circle cx="170" cy="55" r="2.8"/></g></svg></div>
+</dialog>
+<dialog id="leftJoinedScene" aria-labelledby="leftJoinedTitle">
+ <h2 id="leftJoinedTitle">れふとが なかまに なった！</h2>
+ <div class="left-joined-picture">
+  <svg viewBox="58 48 374 539" role="img" aria-label="青い服と大きな電球ぼうしの れふと">
+   <image href="characters/left.png?v=60" width="490" height="600"/>
+  </svg>
+ </div>
+ <button type="button" id="leftJoinedNext" autofocus>つづける</button>
+</dialog>
+<dialog id="centralShop" aria-labelledby="centralTitle">
+ <div class="dialogbar"><div><small id="centralTag"></small><h2 id="centralTitle"></h2></div><button id="centralClose" type="button">まちへ もどる</button></div>
+ <div id="centralBody"></div><button id="centralAction" type="button" hidden></button><p id="centralNote" role="status"></p>
+</dialog>
+<dialog id="patrolEnding" aria-labelledby="ufoTitle">
+ <div class="ending-stage">
+ <svg class="scene ending-town" viewBox="0 0 640 410" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="ufoSky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#7eb2d5"/><stop offset="1" stop-color="#ffe9be"/></linearGradient><linearGradient id="ufoLight" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f2ffbe"/><stop offset="1" stop-color="#d2ffe4" stop-opacity=".4"/></linearGradient></defs>
+  <image href="props/underground/mountain-clearing.webp?v=120" x="0" y="0" width="640" height="410" preserveAspectRatio="xMidYMid slice"/>
+  <path class="ending-beam" fill="url(#ufoLight)" d="M300 108h40l105 242H195z"/>
+  <g class="ending-craft"><image href="props/underground/ufo.webp?v=119" x="216" y="18" width="208" height="104" preserveAspectRatio="xMidYMax meet"/></g>
+ </svg>
+ <div class="ending-party ending-town" aria-hidden="true"><img src="characters/light.png" alt=""><img src="characters/left.png" alt=""><svg id="ufoMikan" viewBox="0 0 120 145" hidden><g stroke="#784e42" stroke-width="3"><path d="M43 113v18m32-18v18" stroke="#f18b3b" stroke-width="11"/><path d="M35 131h17v9H34zm33 0h18v9H67z" fill="#e45545"/><ellipse cx="60" cy="98" rx="26" ry="27" fill="#f38a42"/><ellipse cx="60" cy="53" rx="50" ry="40" fill="#ff9c48"/><path d="M56 17Q62-4 90 7 77 22 56 17Z" fill="#81b464"/><circle cx="43" cy="55" r="5" fill="#3e2c32"/><circle cx="77" cy="55" r="5" fill="#3e2c32"/><path d="M53 66q8 11 16 0" fill="none" stroke-linecap="round"/></g></svg></div>
+ <svg class="scene ending-space" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid meet" role="img" aria-label="宇宙から見た夜の地球。衛星データをもとに描いた日本列島に街の明かりが輝く。">
+  <defs>
+   <radialGradient id="japanGlow119"><stop stop-color="#fff2b3" stop-opacity=".32"/><stop offset="1" stop-color="#ffbd60" stop-opacity="0"/></radialGradient>
+  </defs>
+  <image class="earth-image" href="props/underground/earth-japan.webp?v=119" width="1024" height="1024"/>
+  <g class="ending-earth-glow" aria-hidden="true">
+   <ellipse cx="497" cy="442" rx="53" ry="42" fill="url(#japanGlow119)"/>
+   <circle cx="491" cy="446" r="4" fill="#ffe6a4"/>
+   <path d="M496 443l73-26h29" fill="none" stroke="#ffe5b0" stroke-width="2"/>
+   <text x="610" y="427" fill="#fff2cf" font-size="29" font-family="sans-serif">日本</text>
+  </g>
+ </svg>
+ </div>
+ <div class="ending-text"><h2 id="ufoTitle" tabindex="-1"></h2><p id="ufoStory"></p><button id="ufoNext" type="button" hidden>ステージ2へ</button></div>
+</dialog>
+<dialog id="bakeryPowerRoom" aria-labelledby="bakeryPowerTitle">
+ <div class="dialogbar"><h2 id="bakeryPowerTitle">パン屋の ピカピカ看板</h2><button id="bakeryPowerClose" type="button">おみせを でる</button></div>
+ <div class="bakery-power-interior">
+  <svg viewBox="0 0 420 157" role="img" aria-label="焼きたてのパンが並ぶパン屋の店内">
+   <path d="M0 0h420v120H0Z" fill="#eacba6"/><path d="M0 105h420v53H0Z" fill="#b37c58"/>
+   <path d="M17 22h101v68H17Z" fill="#58657c" stroke="#976c55" stroke-width="6"/>
+   <path d="M27 38h78v39H27Z" fill="#6f8491"/><text x="66" y="64" class="bakery-sign" text-anchor="middle" fill="#e5ded9" font-size="17">パンやさん</text>
+   <path d="M181 94h208v60H181Z" fill="#d2a06b" stroke="#915e45" stroke-width="5"/>
+   <path d="M154 89h242v12H154Z" fill="#f4d7ac" stroke="#975e43" stroke-width="4"/>
+   <g fill="#ebaa58" stroke="#885036" stroke-width="2">
+    <path d="M171 88q5-25 15-25 12 0 16 25Z"/><path d="M213 89q-4-18 15-20 21-1 19 20Z"/><path d="M262 88q7-27 26-25 20 3 20 25Z"/><path d="M325 88q-2-18 8-23 18-5 28 23Z"/>
+   </g>
+   <path d="M261 0v24m-27 25 17-23h21l16 23z" stroke="#755648" stroke-width="4" fill="#d59357"/>
+   <path d="M227 56h70l42 53H181Z" class="bakery-warm-light" fill="#fff4a2" opacity="0"/>
+   <ellipse class="bakery-room-bulb" cx="262" cy="50" rx="21" ry="5" fill="#817167"/>
+  </svg>
+  <div class="bakery-wall-switches">
+   <button data-bakery-switch="a" type="button"><span>店内の スイッチ</span><small>オフ</small></button>
+   <button data-bakery-switch="b" type="button"><span>看板の スイッチ</span><small>オフ</small></button>
+  </div>
+ </div>
+ <p id="bakeryPowerNote" role="status"></p>
+ <div id="bakeryBreadGift" hidden><span aria-hidden="true">🥐</span><strong tabindex="-1">らいとさん<br>れふとさん<br>ありがとう！</strong></div>
+</dialog>
+<dialog id="collectionMenu" class="step-sheet" aria-labelledby="collectionTitle">
+ <div class="dialogbar"><h2 id="collectionTitle">メニュー</h2><button id="collectionClose" type="button" autofocus>とじる</button></div>
+ <fieldset id="patrolSound" class="patrol-sound"><legend>音の おおきさ</legend><label>音楽 <input aria-label="音楽の音量" type="range" min="0" max="100" value="55" data-patrol-volume="music"><output>55%</output></label><label>効果音 <input aria-label="効果音の音量" type="range" min="0" max="100" value="80" data-patrol-volume="fx"><output>80%</output></label></fieldset>
+ <nav id="collectionList" aria-label="図鑑を えらぶ"><p>図鑑を えらんでね。</p><button id="collectionCrane" type="button">クレーンゲーム図鑑</button><button id="collectionGacha" type="button">ガチャガチャ図鑑</button><button id="collectionFish" type="button">魚図鑑</button></nav>
+ <section id="collectionDetail" hidden><p id="collectionSummary"></p><ul id="collectionRows"></ul><div id="collectionPreview" hidden><img id="collectionPreviewPic" alt=""><p id="collectionPreviewName"></p><button id="collectionPreviewBack" type="button">一覧に もどる</button></div></section>
+ <button id="collectionBack" type="button" hidden>メニューに もどる</button>
+</dialog>
+<dialog id="riverFishRoom" aria-labelledby="riverFishHeading">
+ <div class="dialogbar"><div><small>水車の ちかく</small><h2 id="riverFishHeading">川べの よりみち</h2></div><button id="fishClose" type="button">まちへ もどる</button></div>
+ <nav id="fishTabs" class="fish-tabs" aria-label="川べで あそぶ"><button id="fishToBook" type="button">さかなずかん</button><button id="fishToCook" type="button">やきばへ</button></nav>
+ <section id="fishPlay" aria-labelledby="fishTitle">
+   <h3 id="fishTitle" tabindex="-1">川で つりを しよう</h3>
+   <svg id="fishRiverArt" viewBox="0 0 540 230" role="img" aria-label="川岸、水車、釣り竿と浮き">
+    <defs><linearGradient id="riverFishWater" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#92cad0"/><stop offset="1" stop-color="#4c969e"/></linearGradient></defs>
+    <path d="M0 0h540v230H0z" fill="#d7e5bc"/>
+    <path d="M0 60q53-48 118-18 66-49 136-12 44-29 113 7 98-43 173 10v59H0Z" fill="#b4c99c"/>
+    <path d="M182 0q68 40 26 73-48 36-34 86l25 71h341V0Z" fill="url(#riverFishWater)"/>
+    <path d="M178 0q60 41 20 72-53 36-37 91l22 67h18l-21-72q-13-41 31-77 51-41-24-81Z" fill="#e5d3a5" opacity=".92"/>
+    <g opacity=".73" fill="none" stroke="#cbeae5" stroke-width="3" stroke-linecap="round"><path d="M232 54q34-10 62-3m75 24q46 8 112-4M215 117q28-9 53-3m168 41q45 7 78-7M271 193q41-12 83-2m39 15q28 5 65-5M319 25q39 8 78 0"/></g>
+    <g transform="translate(135 57)" stroke="#9b704d"><circle r="29" fill="#dcaa77" stroke-width="6"/><path d="M-24 0h48M0-24v48m-17-17 34 34m-34 0 34-34" stroke-width="3"/><circle r="6" fill="#8c5f47" stroke="none"/></g>
+    <g fill="#8b9876"><ellipse cx="45" cy="156" rx="26" ry="12"/><ellipse cx="142" cy="179" rx="16" ry="8"/><ellipse cx="83" cy="211" rx="28" ry="10"/></g>
+    <path d="M27 203Q123 101 262 66" fill="none" stroke="#5d483b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M27 203q27-29 49-44" fill="none" stroke="#a97856" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="66" cy="177" r="9" fill="#d0c5ac" stroke="#645747" stroke-width="3"/>
+    <path id="fishLine" d="M262 66q74 13 94 72" fill="none" stroke="#f4f3db" stroke-width="1.5"/>
+    <g id="fishSplash" fill="none" stroke="#fff1cd" stroke-width="4" stroke-linecap="round"><ellipse cx="356" cy="149" rx="26" ry="9"/><path d="m332 127-5-10m32 3 1-14m17 21 6-8"/></g>
+    <g id="fishFloat"><ellipse cx="356" cy="148" rx="13" ry="4" fill="#d7ece2"/><path d="M349 138q7-11 14 0l-1 7q-6 7-12 0Z" fill="#f7eacd" stroke="#675843" stroke-width="1.5"/><path d="M349 137q7-10 14 0l-1 2h-12Z" fill="#e56a49"/><path d="M356 130v-7" stroke="#72574d" stroke-width="2" stroke-linecap="round"/></g>
+   </svg>
+   <p id="fishStatus" role="status"></p>
+   <div id="fishCatch" hidden><img id="fishCaughtImg" alt=""><div id="fishModelSlot"></div><p id="fishCaughtText" role="status"></p><button id="fishView3d" type="button">3Dで みる</button><small id="fishModelMessage" role="status"></small></div>
+   <div class="fish-actions"><button id="fishAction" type="button">さおを なげる</button><button id="fishGoCook" type="button" hidden>やきばへ</button></div>
+ </section>
+ <section id="fishBook" hidden aria-labelledby="fishLogTitle"><h3 id="fishLogTitle" tabindex="-1">さかなずかん</h3><ul id="fishRecords"></ul><div class="fish-actions"><button id="fishBookBack" type="button">つりに もどる</button></div></section>
+ <section id="fishCook" hidden aria-labelledby="fishCookTitle">
+   <h3 id="fishCookTitle" tabindex="-1">川べの かまど</h3>
+   <div id="fishCookArt">
+    <svg id="fishGrillImg" viewBox="0 0 420 210" role="img" aria-label="焼き台を真上から見た絵。銀色の網の下に炭がある。">
+ <defs><pattern id="grateSquare" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 0h18M0 0v18" stroke="#302f2c" stroke-width="5"/><path d="M0 0h18M0 0v18" stroke="#d5cfbf" stroke-width="2.3"/></pattern><radialGradient id="emberBed"><stop stop-color="#a7472b"/><stop offset="1" stop-color="#392722"/></radialGradient><linearGradient id="stoveRim" x2=".7" y2="1"><stop stop-color="#e4b99a"/><stop offset=".56" stop-color="#bd846e"/><stop offset="1" stop-color="#985e50"/></linearGradient></defs>
+ <rect x="26" y="28" width="368" height="169" rx="20" fill="#76543c" opacity=".19"/>
+ <rect x="25" y="19" width="370" height="169" rx="19" fill="url(#stoveRim)" stroke="#906451" stroke-width="3"/>
+ <rect x="49" y="40" width="322" height="126" rx="12" fill="url(#emberBed)" stroke="#7d564b" stroke-width="7"/>
+ <g fill="#ec7f4b" opacity=".7"><ellipse cx="110" cy="79" rx="22" ry="12"/><ellipse cx="181" cy="129" rx="26" ry="11"/><ellipse cx="266" cy="79" rx="21" ry="10"/><ellipse cx="308" cy="127" rx="17" ry="10"/></g>
+ <rect x="53" y="45" width="314" height="115" rx="8" fill="url(#grateSquare)" stroke="#cdc5b0" stroke-width="5"/>
+ <path d="M31 63h11m-11 80h11m336-80h11m-11 80h11" stroke="#785b4e" stroke-width="7" stroke-linecap="round"/>
+ </svg><span id="fishPlate" aria-hidden="true"></span>
+    <img id="fishCookImg" alt="" hidden><svg class="fish-steam" viewBox="0 0 80 55" aria-hidden="true"><path d="M25 52q-12-11 1-22t-1-23M44 48q12-13 3-24t3-22M63 52q-9-11 0-21" stroke="#fff7e3" stroke-linecap="round" stroke-width="4" fill="none"/></svg>
+    <span id="fishCookLine" aria-hidden="true"></span>
+   </div>
+   <p id="fishCookStatus" role="status"></p>
+   <div id="fishChoices" class="fish-actions"></div>
+   <div class="fish-actions"><button id="fishCookAction" type="button" hidden></button><button id="fishCookBack" type="button">つりばへ</button></div>
+ </section>
+</dialog>
+<dialog id="somenRoom" aria-labelledby="somenTitle">
+ <div class="somen-header"><div><small>かぐや姫の 竹で あそぼう</small><h2 id="somenTitle">流しそうめん</h2></div><button id="somenClose" type="button">そとへ</button></div>
+ <div class="somen-tally"><span>とれた 麺 <b id="somenCount">0 / 8</b></span><span id="somenBest">きろく 0 / 8</span></div>
+ <svg id="somenStream" viewBox="0 0 420 252" role="img" aria-label="水車で川の水をくみ上げ、竹のといに流します。金色の輪でそうめんをすくいます。">
+  <defs><linearGradient id="somenLeaf" x2=".45" y2="1"><stop stop-color="#aec86f"/><stop offset="1" stop-color="#599968"/></linearGradient>
+  <linearGradient id="somenWater" x2="1" y2=".23"><stop stop-color="#b4e6d3"/><stop offset="1" stop-color="#68b8b7"/></linearGradient>
+  <g id="somenNoodles" stroke="#a47a4c" stroke-width="4.4" stroke-linecap="round" fill="none" stroke-linejoin="round">
+   <path d="M-13-3q7-6 12-1t13 0M-14 2q8-6 13-1t15 0M-10 7q8-5 12-1t10 0"/>
+   <path d="M-13-3q7-6 12-1t13 0M-14 2q8-6 13-1t15 0M-10 7q8-5 12-1t10 0" stroke="#fff3c4" stroke-width="2.8"/>
+  </g></defs>
+  <rect width="420" height="252" rx="18" fill="#d8e3bd"/>
+  <path d="M0 117q60-34 144-26t152-30q73-20 124-12v131H0Z" fill="#b5d1aa"/>
+  <path d="M0 204q91-36 172 1t142-22q53-27 106-16v85H0Z" fill="#b9dfcc"/>
+  <path d="M0 231q68-17 123-6m211-22q40-13 86-9m-302 43q44-8 84 0" fill="none" stroke="#e9f5cf" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M0 14q47-8 81 16l-17 35q-24-9-64 7Z" fill="#83cbc4"/>
+  <path d="M0 46q21-5 41 2m-39 12q17-5 37-2M7 27q17-5 41 2" stroke="#d6f3d9" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+  <g transform="translate(43 42)">
+   <path d="M-25 26-5-4 12 20m-23 5 14-30 17 25" fill="none" stroke="#936b50" stroke-width="4"/>
+   <g id="somenWheel">
+    <circle r="23" fill="#c68f57" stroke="#785437" stroke-width="3"/>
+    <circle r="18" fill="#e5c080" stroke="#a37047" stroke-width="2"/>
+    <path d="M0-22v44m-22-22h44m-16-16 11 11m-11 0L16-16m-32 32L16-16m-32-1 33 33" stroke="#9d6a44" stroke-width="2.4"/>
+    <path d="M-4-27h8v7h-8zm0 47h8v7h-8zm-23-24h7v8h-7zm47 0h7v8h-7z" fill="#a87848" stroke="#80563d" stroke-width="1.1"/>
+    <circle r="5" fill="#9a6845"/>
+   </g>
+  </g>
+  <path d="M57 31q13 8 15 16l-10 18-12 8" fill="none" stroke="#99714e" stroke-width="8" stroke-linecap="round"/>
+  <path class="somen-feed" d="M57 31q13 8 15 16l-10 18-12 8" fill="none" stroke="#96e5cc" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 5"/>
+  <path d="M79 101l-13 32m49-21 13 31m191 34-16 32m33-39 15 49" fill="none" stroke="#916844" stroke-width="6" stroke-linecap="round"/>
+  <path d="M39 61Q24 76 39 92L353 200q20 6 30-11 8-16-10-24L54 57q-10-3-15 4Z" fill="url(#somenLeaf)" stroke="#57784f" stroke-width="3.7"/>
+  <path d="M43 62q-13 11 1 21l316 109q13 4 18-7 5-10-8-14L53 62q-6-3-10 0Z" fill="#e0cd94" stroke="#547c54" stroke-width="2"/>
+  <path class="somen-stream-water" d="M47 68q-7 5 0 10l315 109q9 4 12-3 4-6-6-9L53 67q-4-2-6 1Z" fill="url(#somenWater)"/>
+  <path class="somen-ripples" d="M51 73 371 182" fill="none" stroke="#eff8d3" stroke-width="2" stroke-linecap="round" stroke-dasharray="10 14"/>
+  <path d="M99 74q-4 12-8 19m69 2q-4 12-8 19m70 1q-3 11-8 19m68 2q-4 12-8 19m70 2q-4 12-8 19" fill="none" stroke="#638857" stroke-width="2.5" opacity=".7"/>
+  <ellipse id="somenWindow" cx="274.5" cy="152" rx="43" ry="20" transform="rotate(18 274.5 152)" fill="#ffeb9429" stroke="#f9d86e" stroke-width="3.5"/>
+  <g class="somen-pieces"><use href="#somenNoodles" data-noodle="0" style="display:none"/><use href="#somenNoodles" data-noodle="1" style="display:none"/><use href="#somenNoodles" data-noodle="2" style="display:none"/><use href="#somenNoodles" data-noodle="3" style="display:none"/><use href="#somenNoodles" data-noodle="4" style="display:none"/><use href="#somenNoodles" data-noodle="5" style="display:none"/><use href="#somenNoodles" data-noodle="6" style="display:none"/><use href="#somenNoodles" data-noodle="7" style="display:none"/></g>
+  <g id="somenChop" transform="translate(285 119)" fill="none" stroke-linecap="round" pointer-events="none">
+   <path id="somenFixed" d="M0 0L68-72" stroke="#794f39" stroke-width="5.5"/><use href="#somenFixed" style="stroke:#d59b60"/>
+   <path id="somenGrip" d="M12 3L79-63" stroke="#794f39" stroke-width="5.5"/>
+  </g>
+  <use id="somenHeld" href="#somenNoodles" style="display:none" pointer-events="none"/>
+  <g transform="translate(103 188)"><ellipse cx="0" cy="12" rx="37" ry="10" fill="#83ab92" opacity=".35"/><path d="M-37-4q7 34 37 34t37-34Z" fill="#c48566" stroke="#73574f" stroke-width="2.5"/><ellipse cy="-4" rx="37" ry="11" fill="#fae2b3" stroke="#73574f" stroke-width="2.5"/><ellipse cy="-4" rx="31" ry="7" fill="#a56d51"/><path d="M-15-2q8-6 16-2t15 0" stroke="#ecc684" stroke-width="2" fill="none"/></g>
+  <g id="somenPeachScene" aria-hidden="true">
+   <defs>
+    <linearGradient id="peachRiver" x2=".22" y2="1"><stop stop-color="#b3e3d6"/><stop offset="1" stop-color="#68b9b6"/></linearGradient>
+    <radialGradient id="peachFruit" cx=".34" cy=".24" r=".75"><stop stop-color="#ffe3b8"/><stop offset=".56" stop-color="#f6b3a1"/><stop offset="1" stop-color="#dc8290"/></radialGradient>
+   </defs>
+   <rect width="420" height="252" fill="#dae7c1"/>
+   <path d="M0 77q50-44 120-40t145-8q88-20 155 9v214H0Z" fill="#b5d2ad"/>
+   <path d="M0 159q130 24 204-44 85-76 216-64v72q-81-22-151 51Q161 280 0 240Z" fill="url(#peachRiver)" stroke="#e8ebbf" stroke-width="3"/>
+   <path d="M-12 184q109 35 206-37 114-85 231-69M-8 224q106 23 218-52 119-80 216-58" class="peach-current" stroke="#e9f6d0" stroke-width="2.25" stroke-linecap="round" stroke-dasharray="13 17 6 14" opacity=".78" fill="none"/>
+   <g stroke="#719674" stroke-width="2.25" stroke-linecap="round" fill="none">
+    <path d="M17 151q2-12-5-22m5 22q4-9 12-14M37 145q3-10 8-14m-8 14-5-10m247 74q1-11 8-17m-8 17-5-9m58-41q3-9 8-11m-8 11-4-12M378 144q0-11 6-14m-6 14-7-8"/>
+   </g>
+   <g transform="translate(150 190)">
+    <g id="somenPeachDrift">
+     <ellipse class="peach-wake" cy="3" rx="46" ry="9" fill="none" stroke="#d9f8df" stroke-width="2.1"/>
+     <path d="M-56 1q8-4 16-1m80-5q12-4 18-2m-80 16q22 5 49-2" fill="none" stroke="#eff8d6" stroke-linecap="round" stroke-width="2.2"/>
+     <g class="peach-bob">
+      <path d="M-1-39q12-18 33-12-6 14-31 15m-1-3q-12-12-20-9 6 7 19 11" fill="#78a86a" stroke="#557d54" stroke-width="2.25"/>
+      <path d="M0-43q7 9 18 13 17 10 17 24-2 22-30 24-26 1-37-12-10-16 6-30 11-7 21-17Z" fill="url(#peachFruit)" stroke="#9b5663" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M-2-31q21 12 13 29-3 6-10 9" fill="none" stroke="#dc8589" stroke-width="2.35" stroke-linecap="round"/>
+      <path d="M-20-15q4-9 11-11" fill="none" stroke="#fff3ce" stroke-width="3.5" stroke-linecap="round" opacity=".88"/>
+     </g>
+     <g id="somenMomotaro" aria-hidden="true">
+      <g id="somenPeachShell" fill="url(#peachFruit)" stroke="#9b5663" stroke-width="2.4" stroke-linejoin="round">
+       <path d="M0-15q-9-4-25-14-12 7-11 21 2 15 17 19 14 4 20-3Z"/>
+       <path d="M1-15q9-4 25-14 12 7 11 21-2 15-17 19-14 4-20-3Z"/>
+      </g>
+      <g id="somenMomotaroJump">
+       <g transform="translate(0 -56)" stroke="#594158" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-12 12q-8 11-8 22l10 3 27-2q-2-15-6-22Z" fill="#77a5bc"/>
+        <path d="M-11 23-23 15-27 20l12 10m28-7 12-11 3 6-13 12" fill="#83afbf"/>
+        <ellipse cx="-25" cy="17" rx="5" ry="4.4" fill="#ffd5ab"/><ellipse cx="27" cy="15" rx="5" ry="4.5" fill="#ffd5ab"/>
+        <path d="M-15 37l-2 7 10 1 3-7m9 0 2 7 10-1-2-7" fill="#695469"/>
+        <path d="M-9 18 0 27l9-9m-27 16 34 0" stroke="#fce1aa" fill="none" stroke-width="2"/>
+        <path d="M-17-3q-2-20 18-19Q20-21 19-3Z" fill="#413345"/>
+        <path d="M-16-2q9 1 17-5 6 5 17 4l-1 9Q14 17 1 17q-14 0-16-10Z" fill="#ffd9b2"/>
+        <path d="M-19-6q15 4 37-2l1-5q-20 5-38 2Z" fill="#fff0c3"/>
+        <path d="M1-11q2-5 5-3 2 3-3 5Z" fill="#e78e9d" stroke-width="1"/>
+        <path d="M-10 5q3-3 6 0m9 0q3-4 6-1M-3 10q4 5 9-1" fill="none" stroke-width="1.4"/>
+        <circle cx="-10" cy="9" r="2.2" fill="#ea9ca9" stroke="none"/><circle cx="12" cy="8" r="2.2" fill="#ea9ca9" stroke="none"/>
+       </g>
+       <g fill="#fff1ad" stroke="#d3a669" stroke-width=".9"><path d="M-38-59l3 6 6 2-6 3-3 6-2-6-6-3 6-2Z"/><path d="M36-69l2 4 5 2-5 2-2 4-1-4-4-2 4-2Z"/><path d="M-25-87l2 4 4 2-4 1-2 5-1-5-4-1 4-2Z"/></g>
+      </g>
+     </g>
+    </g>
+   </g>
+  </g>
+  <g id="somenSkyBridge" aria-hidden="true">
+   <defs><linearGradient id="somenSkyTint" x2="0" y2="1"><stop stop-color="#788ab8"/><stop offset="1" stop-color="#fff0ce"/></linearGradient></defs>
+   <rect width="420" height="252" fill="url(#somenSkyTint)"/>
+   <circle cx="334" cy="53" r="24" fill="#fff4bf"/>
+   <path d="M0 203Q64 133 121 172q46-55 104-25 88-72 195-3v108H0Z" fill="#8dae94"/>
+   <path d="M0 236q75-52 152-27 114-39 268 3v40H0Z" fill="#abc49b"/>
+   <path d="M0 242q85-32 141-12 75 16 133-1 76-20 146-13v36H0Z" fill="#80c6c4"/>
+   <g id="somenAscendBamboo" stroke="#517959" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M186 230V5h37v225q-16 7-37 0Z" fill="#a4c77c"/>
+    <path d="M188 211h33m-33-30h33m-33-30h33m-33-30h33m-33-30h33m-33-30h33m-33-30h33" fill="none"/>
+    <path d="M187 176q-35-26-58-18 21 25 58 18m36-27q42-32 58-15-17 24-58 15m-35-43q-42-32-56-22 18 25 56 22m35-35q37-33 54-21-14 27-54 21" fill="#83ab73"/>
+   </g>
+   <path d="M110 35q23-26 50-16 18-25 57-12 23-20 64 3l8 21q-46 15-86 5-52 16-93-1Z" fill="#ffefce"/>
+   <g fill="#fff3bc"><path d="M129 77l3 6 6 2-6 2-3 6-2-6-7-2 7-2Z"/><path d="M294 91l3 6 6 3-6 2-3 6-2-6-7-2 7-3Z"/></g>
+  </g>
+ </svg>
+ <p id="somenNote" role="status"></p>
+ <div class="somen-actions"><button type="button" id="somenAction">水車を まわす</button><button type="button" id="somenClimb" hidden>竹を のぼる</button></div>
+</dialog>
+<dialog id="skyStage" aria-label="かぐや姫と 天空の 雷鬼">
+ <section id="skyIntro" class="sky-story" hidden>
+  <h2 id="skyIntroTitle" tabindex="-1"></h2>
+  <svg viewBox="0 0 440 290" role="img" aria-label="鉄塔に伝わる光、竹の中のかぐや姫、雲へ伸びる竹">
+   <defs><linearGradient id="skyStoryBg" x2="0" y2="1"><stop stop-color="#30274e"/><stop offset="1" stop-color="#c18388"/></linearGradient>
+   <radialGradient id="kaguyaGlow"><stop stop-color="#fffbc7"/><stop offset=".56" stop-color="#ffe99c" stop-opacity=".86"/><stop offset="1" stop-color="#ffe99c" stop-opacity="0"/></radialGradient>
+   <g id="kaguyaFigure" stroke="#684253" stroke-linejoin="round">
+    <path d="M-34 40q4-45 34-45t35 45L0 58z" fill="#e68d9b" stroke-width="3"/>
+    <path d="M-25 40q28-37 50 0L0 52Z" fill="#f0baaa" stroke-width="2"/>
+    <path d="M-23 10q-13-4-11-25 4-29 34-29t34 29q3 21-10 25Z" fill="#443148" stroke-width="3"/>
+    <path d="M-23-13q17-3 23-15 6 12 23 15v9q0 25-23 25T-23-4Z" fill="#f8d1aa" stroke-width="2.5"/>
+    <path d="M-15 0q5 5 9 0m12 0q4 5 9 0M-4 10q4 4 8 0" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M-27-23q-9-13 2-18 6 11-2 18Z" fill="#ffdf82" stroke-width="2"/>
+   </g></defs>
+   <rect width="440" height="290" rx="19" fill="url(#skyStoryBg)"/>
+   <circle cx="354" cy="58" r="26" fill="#fff2bf"/><path d="M372 38q-34 5-30 44 23-10 30-44Z" fill="#f5d893" opacity=".55"/>
+   <path d="M0 203q87-99 176-16 65-76 145-21 59-43 119-3v127H0Z" fill="#526579"/>
+   <path d="M0 239q77-70 141-25 114-70 189-16 54-21 110 8v84H0Z" fill="#668676"/>
+   <path d="M0 264q80-21 171-31 179-15 269 20v37H0Z" fill="#799568"/>
+   <g class="sky-wire-scene">
+    <g fill="none" stroke="#30374a" stroke-width="4"><path d="M48 232 78 54l29 178M55 202l43-34-33-25 23-33-14-28m24 120-41-34 34-25-24-33 15-28M54 81h48M61 105h34"/>
+    <path d="M58 85q123 39 379 9M74 102q125 38 365 11M64 74q125 17 375-12" stroke-width="2"/></g>
+    <path class="sky-wire-light" d="M57 85q123 39 379 9" fill="none" stroke="#ffe98e" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 15"/>
+    <g class="sky-growing-bamboo" stroke="#39664f" stroke-width="3"><path d="M206 253V109q10-7 21 0v144Z" fill="#a9cb79"/><path d="M207 142h19m-19 32h19m-19 31h19m-19 26h19" fill="none"/><path d="M208 176q-29-26-43-16 13 25 43 16Zm17 22q31-30 44-13-16 18-44 13Z" fill="#8abb79"/></g>
+    <circle class="sky-inner-light" cx="216" cy="205" r="78" fill="url(#kaguyaGlow)"/>
+    <g id="skyHiddenPrincess" transform="translate(217 205) scale(.35)" opacity=".82"><use href="#kaguyaFigure"/></g>
+    <g class="sky-born">
+     <path d="M193 254q-17-21-14-41 19 9 35 40Zm28 0q17-21 14-41-19 9-32 40Z" fill="#aad280" stroke="#4e825b" stroke-width="3"/>
+     <use href="#kaguyaFigure" transform="translate(217 191) scale(.83)"/>
+    </g>
+   </g>
+   <g class="sky-ascent">
+    <path d="M197 290V-8h36v298Z" fill="#a2cc77" stroke="#395f51" stroke-width="4"/>
+    <path d="M198 25h34m-34 37h34m-34 37h34m-34 37h34m-34 37h34m-34 37h34m-34 37h34m-34 37h34" stroke="#548559" stroke-width="4"/>
+    <path d="M194 215q-39-38-63-20 19 28 63 20Zm39-47q30-32 58-16-16 25-58 16ZM193 117q-46-34-65-32 22 29 65 32Z" fill="#72b078" stroke="#497d61" stroke-width="3"/>
+    <g class="sky-climbers"><image href="./characters/light.png" x="180" y="165" width="45" height="55"/><image href="./characters/left.png" x="213" y="197" width="45" height="55"/></g>
+    <path d="M0 27Q34-16 71 13q28-34 67 8 39-25 60 9L0 44Z
+     M242 41q26-29 49-14 27-42 62-14 51-33 87 10v31Z" fill="#fff5d6" opacity=".9"/>
+   </g>
+  </svg>
+  <p id="skyStoryText" role="status"></p><p class="sky-safety">ものがたりだけの まほうだよ。ほんものの 電線や 近くの木には 近づかないでね。</p>
+  <button id="skyAct" type="button"></button>
+ </section>
+ <section id="skyField" hidden>
+  <header class="sky-top"><h2 id="skyFieldTitle" tabindex="-1">天空ステージ：雷鬼の たいこ</h2><span id="skyCount">0 / 4</span></header>
+  <p id="skyNotice" role="status"></p>
+  <svg id="skyBoard" viewBox="0 0 100 100" aria-label="雲の上にある４つのスイッチ">
+   <defs>
+    <linearGradient id="cloudTint" x2="0" y2="1"><stop stop-color="#fff4d7"/><stop offset="1" stop-color="#b9b9d7"/></linearGradient>
+    <g id="thunderOni" stroke="#49304f" stroke-width="1.25" stroke-linejoin="round">
+     <path d="M-7-4-8-10-3-6m6 0 5-4-1 6" fill="#f5d28c"/>
+     <path d="M-8 13q-3-2-1-8h18q2 6-1 8Z" fill="#efb58c"/><path d="M-8 9q2 1 3 4m4-4q-1 2-1 4m5-4 2 4" stroke="#7a524d" fill="none"/>
+     <path d="M-10 1q-1-9 10-9 10 0 10 9 0 7-10 7T-10 1Z" fill="#bc747d"/>
+     <path d="M-6-2-2-1m4 0 4-1M-4 4q4-3 8 0" stroke-width="1.45" fill="none" stroke-linecap="round"/>
+     <path d="M-10 6q-4-3-4 0 0 3 5 3m19-3q4-3 4 0 0 3-5 3" fill="#d99186"/>
+    </g>
+   </defs>
+   <g class="sky-floor">
+    <path d="M12 88C-2 86 2 68 9 65 1 54 6 41 14 37 7 22 19 12 29 14q6-12 21-6 15-6 21 6c10-2 22 8 15 23 8 4 13 17 5 28 7 3 11 21-3 23Q76 100 54 95 29 101 12 88Z" fill="url(#cloudTint)" stroke="#e7d6d7" stroke-width="1.15"/>
+    <path d="M24 71V28H76v43ZM50 86V34" stroke="#a38f9e" stroke-width=".85" stroke-dasharray="1.5 2" fill="none" opacity=".76"/>
+   </g>
+   <ellipse cx="50" cy="24" rx="12" ry="3" fill="#746485" opacity=".36"/>
+   <use href="#thunderOni" transform="translate(50 11) scale(.88)"/>
+   <g class="sky-drum"><ellipse cx="50" cy="22" rx="7" ry="3.3" fill="#b26e68" stroke="#65435d" stroke-width=".9"/><ellipse cx="50" cy="20.2" rx="7.1" ry="2.1" fill="#f4ca98" stroke="#65435d" stroke-width=".9"/><path d="m45 16 5 4m5-4-4 4" stroke="#ffe8b9" stroke-width="1" stroke-linecap="round"/></g>
+   <path id="skyBolt" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+   <g transform="translate(24 28)" data-sky-switch="1" role="button" tabindex="0" aria-label="スイッチ 1">
+    <circle r="8.5" class="sky-switch-halo"/><rect x="-5.9" y="-5.2" width="11.8" height="9.7" rx="2.2" class="sky-switch-case"/><path d="M-2.8 1.4H2.8" class="sky-switch-lever"/><text y="-1.05" text-anchor="middle">1</text>
+   </g>
+   <g transform="translate(76 28)" data-sky-switch="2" role="button" tabindex="0" aria-label="スイッチ 2">
+    <circle r="8.5" class="sky-switch-halo"/><rect x="-5.9" y="-5.2" width="11.8" height="9.7" rx="2.2" class="sky-switch-case"/><path d="M-2.8 1.4H2.8" class="sky-switch-lever"/><text y="-1.05" text-anchor="middle">2</text>
+   </g>
+   <g transform="translate(76 71)" data-sky-switch="3" role="button" tabindex="0" aria-label="スイッチ 3">
+    <circle r="8.5" class="sky-switch-halo"/><rect x="-5.9" y="-5.2" width="11.8" height="9.7" rx="2.2" class="sky-switch-case"/><path d="M-2.8 1.4H2.8" class="sky-switch-lever"/><text y="-1.05" text-anchor="middle">3</text>
+   </g>
+   <g transform="translate(24 71)" data-sky-switch="4" role="button" tabindex="0" aria-label="スイッチ 4">
+    <circle r="8.5" class="sky-switch-halo"/><rect x="-5.9" y="-5.2" width="11.8" height="9.7" rx="2.2" class="sky-switch-case"/><path d="M-2.8 1.4H2.8" class="sky-switch-lever"/><text y="-1.05" text-anchor="middle">4</text>
+   </g>
+   <g id="skyLeft" aria-hidden="true"><ellipse cy="1" rx="3.7" ry="1.2" fill="#655b7870"/><image href="./characters/left.png" x="-5.3" y="-13" width="10.6" height="13.4"/></g>
+   <g id="skyLight" aria-hidden="true"><ellipse cy="1" rx="3.8" ry="1.3" fill="#655b7870"/><image href="./characters/light.png" x="-5.7" y="-14.3" width="11.4" height="14.7"/></g>
+  </svg>
+  <div class="sky-controls"><div id="skyStick" role="group" aria-label="移動スティック"><b aria-hidden="true">✧</b><i aria-hidden="true">✦</i></div><button id="skyFlip" type="button">スイッチを いれる</button><button id="skyExit" type="button">まちへ もどる</button></div>
+ </section>
+ <section id="skyOutro" class="sky-story" hidden>
+  <h2 id="skyEndingTitle" tabindex="-1"></h2>
+  <svg viewBox="0 0 440 290" role="img" aria-label="雷鬼が雲から海に落ち、自分の電気が光の波紋になって広がる">
+   <rect width="440" height="290" rx="20" fill="#b4c6dc"/>
+   <circle cx="357" cy="65" r="31" fill="#fff0ba"/>
+   <path d="M0 52Q20 8 64 37 92-7 140 29 163-6 197 20q59-25 96 9 58-27 94 6 40-9 53 15v42H0Z" fill="#fff3d7"/>
+   <path d="M0 226q74-27 143 1t148 1q80-25 149-7v69H0Z" fill="#4f93a9"/>
+   <path d="M0 246q64 24 146 1t145 2q76 29 149-1v42H0Z" fill="#72b5bf"/>
+   <g class="sky-tumble"><use href="#thunderOni" transform="translate(220 99) scale(2.5)"/></g>
+   <g class="sea-electric">
+    <g class="sea-oni"><use href="#thunderOni" transform="translate(220 214) scale(1.5)"/></g>
+    <path d="M191 239q29 5 58 0l14 19h-87Z" fill="#72b5bf"/>
+    <g fill="none" stroke="#fff7b5" stroke-linecap="round" stroke-linejoin="round">
+     <ellipse class="sea-ring inner" cx="220" cy="241" rx="57" ry="11" stroke-width="2.4"/>
+     <ellipse class="sea-ring middle" cx="220" cy="241" rx="109" ry="19" stroke="#f6facc" stroke-width="2.2"/>
+     <ellipse class="sea-ring outer" cx="220" cy="241" rx="201" ry="31" stroke="#b9faff" stroke-width="2.15"/>
+     <path class="sea-sparks" d="M197 235l-24 5 9 4-44 9m98-18 20 3-6 5 47 6m-75-35 5-14 6 7 7-20m-43 18-10-9-4 5-13-13m84 25 12-10 5 6 13-15" stroke-width="3"/>
+    </g>
+   </g>
+   <g class="sky-splash" fill="none" stroke="#e1f8ec" stroke-width="4" stroke-linecap="round">
+    <ellipse cx="220" cy="249" rx="48" ry="11"/><path d="M220 244v-30m-13 25-23-26m48 26 24-26m-68 31-19-14m79 14 20-15"/>
+   </g>
+  </svg>
+  <button id="skyReturn" type="button" hidden>まちへ もどる</button>
+ </section>
+</dialog>
+<dialog id="caveStage" aria-labelledby="caveTitle">
+ <h2 id="caveTitle">ステージ2：山の おくの ひみつ</h2>
+ <section id="caveIntro">
+  <figure class="cave-landing cave-cinematic">
+   <img src="props/underground/mountain-arrival.webp?v=119" decoding="async" loading="lazy" width="1320" height="880" alt="月明かりの山。琥珀色に光る洞窟の入り口へ銀色のUFOが近づく。">
+  </figure>
+  <p>UFOは 山の なかへ。地下から だっしゅつ しよう！</p>
+  <div class="cave-actions"><button id="caveStart" autofocus>地下へ すすむ</button></div>
+ </section>
+ <section id="caveInside" hidden>
+  <details id="caveNextStep" class="inline-next"><summary>次どうする？</summary><p aria-live="polite"></p></details>
+  <canvas id="caveBoard" tabindex="-1" aria-label="歩き回れる地下の3D空間。スティックで移動、画面のスワイプで視点を変えられます。"></canvas>
+  <div id="bossHealth" aria-hidden="true" hidden><b>魔王の たいりょく</b><div class="boss-track"><i></i></div><span>10 / 10</span></div>
+  <div id="plasmaPower" hidden><label for="plasmaMeter">パワーゲージ</label><progress id="plasmaMeter" max="10" value="0"></progress><span>0 / 10</span></div>
+  <div class="cave-hud"><span id="caveHP" aria-label="たいりょく">♥♥♥</span><span id="caveParts">地下を たんけん</span></div>
+  <p id="underworldWay" hidden><b aria-hidden="true">↑</b><span></span></p>
+  <button id="stage3Arcade" type="button" hidden>⚡ でんきの修行台</button>
+  <p id="mikanCageCaption" role="status" hidden>おりに ぷるぷるみかんが いる！<br><span></span></p>
+  <p id="caveNote" role="status"></p>
+  <div id="underworldStick" role="group" aria-label="地下の移動スティック。指で倒した方向に進む"><span aria-hidden="true">✧</span><i aria-hidden="true">✦</i></div>
+  <div class="cave-actions underworld-controls"><button id="caveBulbAction" type="button" hidden>でんきゅうを ひろう</button><button id="plasmaAction" type="button" hidden>プラズマベルを おす</button><button id="freeMikanCage" type="button" hidden>おりを あける</button><button id="cavePulse" disabled>ひかりのつえ</button><button id="underworldViewReset">視点を戻す</button><button id="stage3Led" type="button" hidden>LEDを しらべる</button><button id="boardHomeUfo" type="button" hidden>🛸 UFOに のる</button><button id="caveExit">まちへ もどる</button></div>
+  <div id="ufoReturnScene" hidden>
+   <svg viewBox="0 0 540 270" aria-hidden="true">
+    <rect width="540" height="270" fill="#222646"/><circle cx="431" cy="49" r="30" fill="#ffebae"/>
+    <g class="ufo-return-cave"><path d="M0 96 96 42l66 47 105-30 71 25 69-51 133 49V0H0Z" fill="#11182d"/><path d="m0 192 118-36 54 47 126-25 76 22 166-54v124H0Z" fill="#333751"/></g>
+    <g class="ufo-return-town"><image href="props/underground/mountain-clearing.webp?v=120" x="0" y="0" width="540" height="270" preserveAspectRatio="xMidYMid slice"/></g>
+    <g class="ufo-return-party"><circle cx="224" cy="202" r="10" fill="#ffd880"/><path d="M216 212h16l6 25h-28Z" fill="#ea6b64"/><circle cx="271" cy="202" r="10" fill="#ffd880"/><path d="M263 212h16l6 25h-28Z" fill="#6db5e1"/><circle cx="312" cy="226" r="13" fill="#ffa64b"/></g>
+    <g class="ufo-return-craft"><path d="M233 149h74l34 85H198Z" fill="#baffdb" opacity=".22"/><image href="props/underground/ufo.webp?v=119" x="166" y="77" width="208" height="93" preserveAspectRatio="xMidYMax meet"/></g>
+   </svg>
+   <strong id="ufoReturnText" tabindex="-1" role="status"></strong>
+  </div>
+  <section id="bossVictory" aria-labelledby="bossVictoryTitle" hidden>
+   <h3 id="bossVictoryTitle" tabindex="-1">やったー！魔王をやっつけたぞー</h3>
+   <svg id="bossVictoryArt" viewBox="0 0 510 390" role="img" aria-label="らいととれふとが両手を広げて、大きくジャンプ">
+    <defs>
+     <linearGradient id="winBulb" x2=".28" y2="1"><stop stop-color="#fff2a7"/><stop offset=".7" stop-color="#ffdb68"/><stop offset="1" stop-color="#eeb848"/></linearGradient>
+     <linearGradient id="winRed" x2=".26" y2="1"><stop stop-color="#fa6a58"/><stop offset="1" stop-color="#d93539"/></linearGradient>
+     <linearGradient id="winBlue" x2=".26" y2="1"><stop stop-color="#50c0ef"/><stop offset="1" stop-color="#168ecf"/></linearGradient>
+     <linearGradient id="winSkin" x2="0" y2="1"><stop stop-color="#ffe2bb"/><stop offset="1" stop-color="#f2ba99"/></linearGradient>
+     <symbol id="storybookJumpHead" viewBox="0 0 200 190">
+      <g stroke="#322433" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+       <path d="M58 132C36 119 17 104 11 76C2 40 28 15 64 7C103-3 142 4 168 22C201 46 198 88 178 112q-10 12-29 18l-6 16H61Z" fill="url(#winBulb)"/>
+       <path d="M24 65q-3-15 10-27 13-13 26-16 12-2 11 7-1 6-10 11 4 7-4 15L44 69q-10 9-14 5l-6-9Z" fill="#fff9d8" fill-opacity=".94" stroke="none"/>
+       <path d="M61 110q0-20-6-29-9-15 5-24 14-8 28 4 8 10 0 13-8 2-7-8 7-20 29-13 16 3 19 14 2 8-5 7-8-5 0-14 14-10 26 1 14 13 2 25-8 8-9 24" fill="none" stroke="#de9639" stroke-width="3.5"/>
+       <path d="M55 143q-17-11-24 4-6 13 8 21 8 5 19-1m89-24q17-11 24 4 6 13-8 21-8 5-19-1" fill="url(#winSkin)"/>
+       <path d="M52 143q1-12 12-13 45-8 77 1 10 1 11 12l-4 25q-2 14-20 16H77q-20-3-24-14Z" fill="url(#winSkin)"/>
+       <path d="M61 132q-8 3-8 20l8-13 4-6m75-2q12 2 12 21l-10-13-4-7" fill="#392937" stroke-width="2"/>
+       <path d="m68 145 18 5-20 2m69-7-17 5 19 3" fill="none" stroke-width="3.1"/>
+       <ellipse cx="72" cy="166" rx="10" ry="5.6" fill="#e99caf" opacity=".77" stroke="none"/><ellipse cx="133" cy="166" rx="10" ry="5.6" fill="#e99caf" opacity=".77" stroke="none"/>
+       <path d="M90 154q12 8 24 0-2 21-12 22-9-1-12-22Z" fill="#5a2c3b" stroke-width="2.7"/>
+       <path d="M94 167q7-6 16 0-2 7-8 7-5 0-8-7Z" fill="#ef6570" stroke="none"/>
+       <path d="M92 157q10 5 20 0l-1 5q-9 3-18-1Z" fill="#fffcef" stroke="none"/>
+      </g>
+     </symbol>
+     <path id="winStar" d="M0-13 3-3 13 0 3 3 0 13-3 3-13 0-3-3Z"/>
+    </defs>
+    <g fill="#fff4ae">
+     <use href="#winStar" x="41" y="126"/><use href="#winStar" x="245" y="93"/><use href="#winStar" x="467" y="167"/>
+     <use href="#winStar" transform="translate(438 79) scale(.62)"/><use href="#winStar" transform="translate(85 61) scale(.82)"/><use href="#winStar" transform="translate(260 227) scale(.63)"/>
+    </g>
+    <path d="M27 345Q252 306 483 345" fill="none" stroke="#fff1b6" stroke-width="2" opacity=".59"/>
+    <g fill="#382449" opacity=".38"><ellipse cx="139" cy="338" rx="61" ry="10"/><ellipse cx="372" cy="338" rx="61" ry="10"/></g>
+    <g transform="translate(17 100) scale(0.96)">
+     <g class="boss-victory-jump boss-victory-blue">
+      <g stroke="#342637" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+       <path d="M84 171q-14 0-32-20l-16-21-13 10q8 17 22 33 13 13 27 19-4 29-8 46-2 10 1 12 4 4 16 1 6-2 10-18l25-1q5 16 11 18 10 4 15-1 4-3 0-14l-9-46q24-7 44-26l17-20-12-9q-27 26-49 29l-12-4Z" fill="url(#winBlue)"/>
+       <ellipse cx="23" cy="132" rx="10.5" ry="14.3" transform="rotate(-34 23 132)" fill="url(#winSkin)"/>
+       <ellipse cx="190" cy="137" rx="10.6" ry="14" transform="rotate(37 190 137)" fill="url(#winSkin)"/>
+       <path d="M88 166l13 21 11-13 12 11 11-19" fill="#fff4e3" stroke-width="3.3"/>
+       <rect x="102" y="194" width="12" height="16" rx="2" fill="#fff6d4" stroke-width="3"/>
+      </g>
+      <use href="#storybookJumpHead" x="13" y="-5" width="188" height="178"/>
+     </g>
+    </g>
+    <g transform="translate(253 77) scale(1.07)">
+     <g class="boss-victory-jump ">
+      <g stroke="#342637" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+       <path d="m90 215-3 33m34-33 5 29" stroke="#302736" stroke-width="7.3" fill="none"/>
+       <ellipse cx="79" cy="249" rx="14" ry="5.2" transform="rotate(-8 79 249)" fill="#302736" stroke="#302736" stroke-width="2.6"/>
+       <ellipse cx="135" cy="245" rx="14" ry="5.2" transform="rotate(9 135 245)" fill="#302736" stroke="#302736" stroke-width="2.6"/>
+       <path d="m73 212 61-1 2 12q-3 3-14 3l-18-2-19 2q-11 1-13-3z" fill="#302736" stroke-width="3"/>
+       <path d="M84 171q-14 0-32-20l-16-21-13 10q8 17 22 33 13 13 27 19l-4 24q27 12 70 2l-5-31q24-5 44-24l17-20-12-9q-27 26-49 29l-12-4Z" fill="url(#winRed)"/>
+       <ellipse cx="23" cy="132" rx="10.5" ry="14.3" transform="rotate(-34 23 132)" fill="url(#winSkin)"/>
+       <ellipse cx="190" cy="137" rx="10.6" ry="14" transform="rotate(37 190 137)" fill="url(#winSkin)"/>
+       <path d="M88 166l13 21 11-13 12 11 11-19" fill="#fff4e3" stroke-width="3.3"/>
+       <rect x="102" y="194" width="12" height="16" rx="2" fill="#fff6d4" stroke-width="3"/>
+      </g>
+      <use href="#storybookJumpHead" x="13" y="-5" width="188" height="178"/>
+     </g>
+    </g>
+   </svg>
+   <button id="bossVictoryClose" type="button">まちへ もどる</button>
+  </section>
+  <div id="underworldPrompt" class="underworld-card" hidden>
+   <svg id="defeatArt" viewBox="0 0 420 264" role="img" aria-labelledby="defeatArtTitle" hidden>
+    <title id="defeatArtTitle">悔し涙を流し、肩を寄せ合うらいととれふと</title>
+    <defs>
+     <radialGradient id="defeatHalo"><stop stop-color="#c58d77" stop-opacity=".45"/><stop offset="1" stop-color="#625581" stop-opacity="0"/></radialGradient>
+     <radialGradient id="escapeLight"><stop stop-color="#fff2bc" stop-opacity=".9"/><stop offset="1" stop-color="#ffc47f" stop-opacity="0"/></radialGradient>
+     <linearGradient id="escapeTunnel" x2="0" y2="1"><stop stop-color="#5f7096"/><stop offset="1" stop-color="#f1bf8b"/></linearGradient>
+     <radialGradient id="defeatFaceShade"><stop stop-color="#ecc3a2"/><stop offset=".65" stop-color="#e2b997"/><stop offset="1" stop-color="#e2b997" stop-opacity="0"/></radialGradient>
+     <g id="defeatTears" fill="none" stroke-linecap="round">
+      <ellipse cx="233" cy="331" rx="35" ry="22" fill="url(#defeatFaceShade)"/>
+      <path d="M220 337q13-11 26 0" stroke="#352237" stroke-width="6"/>
+      <path d="M181 318q-3 20-11 35m116-35q4 20 12 35" stroke="#c2ecff" stroke-width="9"/>
+      <path class="tear-drop" d="M170 345q-14 18-5 25 13 6 14-7 0-6-9-18zm128 0q14 18 5 25-13 6-14-7 0-6 9-18z" fill="#a9e6ff" stroke="#eafaff" stroke-width="3"/>
+     </g>
+    </defs>
+    <ellipse cx="210" cy="125" rx="206" ry="128" fill="url(#defeatHalo)"/>
+    <path d="M31 222q44-12 80-9m199 0q45-3 79 9" fill="none" stroke="#c9aebc" stroke-width="1.5" opacity=".4"/>
+    <ellipse cx="210" cy="222" rx="126" ry="12" fill="#160f22" opacity=".62"/>
+    <g class="escape-passage">
+     <ellipse cx="350" cy="190" rx="71" ry="58" fill="url(#escapeLight)"/>
+     <path d="M197 231Q270 207 333 207L368 221Q278 223 220 240Z" fill="#f7cc92" opacity=".5"/>
+     <path d="M320 218L320 190Q320 154 351 148Q383 154 383 192L383 218Q352 208 320 218Z" fill="#2c213c" stroke="#9c7586" stroke-width="9"/>
+     <path d="M330 213L330 191Q329 161 351 157Q374 162 374 192L374 213Q351 205 330 213Z" fill="url(#escapeTunnel)" stroke="#ffd9a0" stroke-width="1.5"/>
+     <path d="M326 219Q351 212 379 219M337 202Q350 198 364 203" fill="none" stroke="#fff0b8" stroke-linecap="round" opacity=".65"/>
+    </g>
+    <g class="defeat-brothers">
+    <g transform="translate(142 15)"><g class="defeat-face defeat-red"><g transform="translate(-85 0) scale(.352)">
+     <image href="./characters/light.png" width="490" height="600"/>
+     <use class="defeat-sorrow" href="#defeatTears"/>
+    </g></g></g>
+    <g transform="translate(278 15)"><g class="defeat-face defeat-blue"><g transform="translate(-85 0) scale(.352)">
+     <image href="./characters/left.png" width="490" height="600"/>
+     <use class="defeat-sorrow" href="#defeatTears" transform="translate(0 38)"/>
+    </g></g></g>
+    </g>
+    <g class="escape-drops" fill="#bdefff" stroke="#ecfcff" stroke-width="1.1">
+     <path d="M116 220q-9 10 0 12q9-2 0-12z"/>
+     <path d="M295 217q-9 10 0 12q9-2 0-12z"/>
+    </g>
+    <g class="escape-ripples" fill="none" stroke="#ffe5a3" stroke-linecap="round">
+     <ellipse cx="116" cy="230" rx="18" ry="4"/><ellipse cx="295" cy="227" rx="18" ry="4"/>
+     <path d="M125 232Q173 240 212 231T334 213" stroke-dasharray="2 7" stroke-width="2"/>
+    </g>
+   </svg>
+   <svg id="escapeArt" viewBox="0 0 420 224" role="img" aria-label="抜け道の先に、あかりの灯る町が見える" hidden>
+    <rect width="420" height="224" rx="18" fill="#211b30"/>
+    <path d="M104 177v-54C104 59 142 26 210 19c68 7 106 40 106 104v54Z" fill="url(#escapeTunnel)" stroke="#6a516e" stroke-width="12"/>
+    <circle cx="239" cy="75" r="12" fill="#fff3ce"/>
+    <path d="M111 157q37-60 81-30q45-53 119-4v55H111Z" fill="#616384"/>
+    <path d="M112 170q44-34 95-25t106 4v30H112Z" fill="#80728e"/>
+    <path d="M157 168v-21l14-12 14 12v21Zm35 2v-17l12-11 12 11v17Zm59 1v-22l15-13 15 13v22Z" fill="#524661"/>
+    <path d="M168 150h6v7h-6zm34 5h5v6h-5zm60-4h7v8h-7z" fill="#ffe199"/>
+    <path d="M73 224q36-46 137-52q100 6 137 52Z" fill="#a08290"/>
+    <path d="M165 224q21-37 45-52q24 15 45 52Z" fill="#ddae8d"/>
+   </svg>
+   <p id="underworldCaption" aria-live="polite"></p><strong id="underworldQuote" aria-live="polite"></strong>
+   <p id="stage3Gate" hidden>ステージ3へ すすむには、地下で みかんを なかまに しよう。</p>
+   <div class="cave-actions"><button id="defeatSkip" hidden>演出をスキップ</button><button id="startStage3">ステージ3へ</button><button id="underworldEnd">地下の いりぐちへ</button></div>
+  </div>
+ </section>
+</dialog>
+<dialog id="elecLab" aria-labelledby="elecName" data-mode="menu">
+ <article class="elec-shell">
+  <div class="elec-header"><span>⚡ ステージ3・でんきの修行台</span><button id="elecClose" type="button">広場にもどる</button></div>
+  <h2 id="elecName" tabindex="-1">でんきの修行台</h2>
+  <p id="elecGuide"></p>
+  <div class="elec-monitor">
+   <div class="elec-bezel"><span>MIKAN ELECTRIC</span><i aria-hidden="true"></i><span id="elecCount">0 / 6 クリア</span></div>
+   <canvas id="elecDisplay" width="520" height="240" aria-label="正弦波を描く波形モニター。上がプラス、下がマイナス。"></canvas>
+   <div id="elecCircuit" hidden>
+    <div class="elec-loop" aria-label="電池とランプの回路">
+     <div class="elec-wire"><button type="button" data-tile="0"><i></i></button><button type="button" data-tile="1"><i></i></button><button type="button" data-tile="2"><i></i></button></div>
+     <span class="elec-lamp" aria-hidden="true">✦</span>
+     <span class="elec-battery" aria-label="横向きの電池。左がマイナス、右がプラス"><b>−</b><span>電池</span><b>＋</b></span>
+    </div>
+    <p class="elec-circuit-state"><span class="off">ランプ：きえている</span><span class="on">ランプ：ついた！</span></p>
+   </div>
+   <div class="elec-bezel" id="elecLabels"><span>交流・正弦波</span><span>電圧 × 時間</span></div>
+  </div>
+  <div class="elec-games" id="elecMenu">
+   <button type="button" data-game="ride"><span aria-hidden="true">◉</span>波の一輪車<b aria-hidden="true">›</b></button>
+   <button type="button" data-game="match"><span aria-hidden="true">≈</span>波形あわせ<b aria-hidden="true">›</b></button>
+   <button type="button" data-game="circuit"><span aria-hidden="true">✦</span>回路つなぎ<b aria-hidden="true">›</b></button>
+   <button type="button" data-game="fleming"><span aria-hidden="true">↑</span>フレミングのチャレンジ<b aria-hidden="true">›</b></button>
+   <button type="button" data-game="converter"><span aria-hidden="true">≋</span>交流→直流 へんかん<b aria-hidden="true">›</b></button>
+   <button type="button" data-game="led"><span aria-hidden="true">☀</span>LEDを つけよう<b aria-hidden="true">›</b></button>
+   <button type="button" id="elecRadioOpen"><span aria-hidden="true">◖</span>みかんラジオ<b aria-hidden="true">›</b></button>
+  </div>
+  <div class="elec-play" id="elecRide" hidden>
+   <div class="elec-progress"><label for="elecBalance">バランス</label><meter id="elecBalance" min="0" max="100" low="23" high="77" optimum="50" value="50"></meter><output id="elecDistance" aria-label="進んだ距離">0%</output></div>
+   <div class="elec-buttons"><button id="elecLeanLeft" type="button" data-lean="-1">← 左にかたむく</button><button id="elecRideStart" type="button">スタート</button><button type="button" data-lean="1">右にかたむく →</button></div>
+  </div>
+  <div class="elec-play" id="elecMatch" hidden>
+   <div class="wave-options" role="group" aria-labelledby="waveHeightLabel">
+    <div class="wave-option-label"><b id="waveHeightLabel">① 波の高さ</b><span id="waveHeightCheck"></span></div>
+    <div><button type="button" data-wave="amplitude" data-choice="1" aria-label="波の高さ：低い">低い</button><button type="button" data-wave="amplitude" data-choice="2" aria-label="波の高さ：ふつう">ふつう</button><button type="button" data-wave="amplitude" data-choice="3" aria-label="波の高さ：高い">高い</button></div>
+   </div>
+   <div class="wave-options" role="group" aria-labelledby="waveCountLabel">
+    <div class="wave-option-label"><b id="waveCountLabel">② 1秒の波の数</b><span id="waveCountCheck"></span></div>
+    <div><button type="button" data-wave="frequency" data-choice="1" aria-label="1秒の波の数：1回">1回</button><button type="button" data-wave="frequency" data-choice="2" aria-label="1秒の波の数：2回">2回</button><button type="button" data-wave="frequency" data-choice="3" aria-label="1秒の波の数：3回">3回</button></div>
+   </div>
+  </div>
+  <section id="elecCompare" aria-labelledby="elecCompareTitle" hidden>
+   <h3 id="elecCompareTitle">直流（ちょくりゅう）と交流（こうりゅう）</h3>
+   <div class="power-compare">
+    <figure class="power-dc"><figcaption><b>直流</b><small>電池</small></figcaption>
+     <svg viewBox="0 0 142 45" role="img" aria-label="電池の電圧の例。ゼロより上にまっすぐな線。"><path class="zero" d="M20 23h114"/><text x="5" y="27">0</text><path class="signal" d="M23 10h111"/></svg>
+     <p>電流は 同じ向き</p></figure>
+    <figure class="power-ac"><figcaption><b>交流</b><small>正弦波</small></figcaption>
+     <svg viewBox="0 0 142 45" role="img" aria-label="交流の電圧の例。プラスとマイナスを往復する波。"><path class="zero" d="M20 23h114"/><text x="5" y="27">0</text><path class="signal" d="M23 23c9-20 18-20 27 0s18 20 27 0 18-20 27 0 18 20 27 0"/></svg>
+     <p>電流の向きが 変わる</p></figure>
+   </div>
+  </section>
+  <section id="elecRadio" class="elec-play" aria-label="みかんラジオの操作" hidden>
+   <div class="radio-dial"><span><i aria-hidden="true">◉</i> MIKAN RADIO</span><output id="radioTuned" aria-label="合わせた周波数"></output></div>
+   <div class="radio-modes" role="group" aria-label="波の変え方">
+    <button type="button" data-radio-band="AM" aria-pressed="true"><b>AM</b><small>高さ</small></button>
+    <button type="button" data-radio-band="FM" aria-pressed="false"><b>FM</b><small>間隔</small></button>
+    <button type="button" data-radio-band="PM" aria-pressed="false"><b>PM</b><small>ずれ・見本</small></button>
+   </div>
+   <div class="radio-tuner" id="radioTuner">
+    <label for="radioDial">つまみを動かして 目標 <b id="radioTarget"></b> に合わせよう</label>
+    <input id="radioDial" type="range">
+    <button id="radioPlay" type="button" disabled>♪ 試しにきく</button>
+   </div>
+   <p id="radioNote" aria-live="polite"></p>
+  </section>
+  <section id="elecFleming" aria-label="フレミングのチャレンジ" hidden>
+   <div class="fleming-meta"><b id="flemingHand"></b><span id="flemingRound"></span></div>
+   <h3>お手本と おなじ形を とろう</h3>
+   <div class="fleming-pair">
+    <figure class="fleming-card"><figcaption>お手本 <span id="flemingSide"></span></figcaption>
+     <svg class="fleming-illustration" viewBox="0 0 220 190" role="img" aria-label="親指は上、人差し指は横、中指は手のひらから手前へ。薬指と小指は折りたたむ。">
+      <defs><radialGradient id="flemingPaper"><stop stop-color="#fff8e0"/><stop offset="1" stop-color="#f6deaf"/></radialGradient></defs>
+      <rect width="220" height="190" rx="12" fill="url(#flemingPaper)"/>
+      <g id="flemingDrawing">
+       <path d="M73 168q13-18 15-37l2-22q1-21 17-30l22 3q14 5 14 27l-9 59Z" fill="#ecae77" stroke="#754736" stroke-width="3"/>
+       <path d="M79 156l61 2 2 27H76Z" fill="#d46a50" stroke="#754736" stroke-width="3" class="fleming-cuff"/>
+       <path d="M101 101l-6-24-7-35q-1-10 7-12 9-2 12 7l10 43" fill="#f6bd83" stroke="#754736" stroke-width="3" stroke-linejoin="round"/>
+       <path d="M113 84q6-12 18-14l51-5q11-1 12 8t-10 11l-52 10" fill="#f6bd83" stroke="#754736" stroke-width="3" stroke-linejoin="round"/>
+       <path d="M132 121q-2 12-17 9m13-12q13 4 17-8 1-6-4-10m-36 33q-9-5-9-14" fill="none" stroke="#945d44" stroke-width="2.4" stroke-linecap="round"/>
+       <g class="fleming-depth"><path d="M110 108l21 13q12 7 19-1t-1-17l-24-13q-8-5-13-1" fill="#ffd099" stroke="#754736" stroke-width="3" stroke-linejoin="round"/><ellipse cx="144" cy="112" rx="7.5" ry="8" fill="#f9e2b8" stroke="#a1694f" stroke-width="1.5"/></g>
+       <path class="fleming-ray" d="M95 25V12m-5 6 5-6 5 6" stroke="#925015"/><path class="fleming-ray" d="M177 57h23m-6-5 6 5-6 5" stroke="#2a756c"/>
+       <path class="fleming-ray" d="M154 124l13 12m-8-1 8 1-1-8" stroke="#6e4298"/>
+       <circle cx="97" cy="41" r="4" fill="#ae6419"/><circle cx="181" cy="75" r="4" fill="#257f74"/><circle cx="144" cy="112" r="3" fill="#7852a3"/>
+      </g>
+     </svg>
+    </figure>
+    <figure class="fleming-card fleming-monitor"><figcaption>きみの手</figcaption>
+     <div class="fleming-camera-screen">
+      <video id="flemingVideo" muted autoplay playsinline hidden></video><canvas id="flemingPoints" width="480" height="360" aria-hidden="true" hidden></canvas>
+      <span id="flemingCameraEmpty">カメラは オフ</span>
+     </div>
+     <progress id="flemingHold" max="1" value="0" aria-label="ポーズを保つ時間"></progress>
+    </figure>
+   </div>
+   <p class="fleming-directions">親指は 上、人差し指は 横、中指は 手前。薬指と 小指は たたもう。</p>
+   <p id="flemingResult" role="status"></p>
+   <div class="fleming-actions"><button id="flemingStart" type="button">カメラで あそぶ</button><button id="flemingSkip" type="button">読み取りできない</button></div>
+   <p class="fleming-privacy">映像は端末の中だけで使い、録画・送信はしません。</p>
+   <div class="fleming-demo" id="flemingScene" hidden>
+    <div class="fleming-magnet" id="flemingN">N</div>
+    <div class="fleming-center"><div id="flemingField">磁界 →</div><div class="fleming-track"><div id="flemingCoil"></div></div><div id="flemingGiven"></div></div>
+    <div class="fleming-magnet" id="flemingS">S</div>
+    <span class="fleming-lamp" aria-hidden="true">✦</span><span id="flemingOutcome"></span>
+   </div>
+  </section>
+  <section id="elecConverter" aria-label="交流を直流に変えるゲーム" hidden>
+   <div class="converter-target"><b>ミッション：ランプに安定した電気をとどけよう</b><span>目標：ゆれ 15 未満</span></div>
+   <svg class="converter-graph" viewBox="0 0 460 211" role="img" aria-labelledby="converterGraphTitle">
+    <title id="converterGraphTitle">上段は変換前の交流、下段は部品を通った出力の波形</title>
+    <defs><pattern id="converterGrid" width="27" height="13" patternUnits="userSpaceOnUse"><path d="M27 0H0v13" fill="none" stroke="#355770" stroke-width="1"/></pattern></defs>
+    <rect x="9" y="9" width="442" height="93" rx="6" fill="#143149"/><rect x="9" y="110" width="442" height="93" rx="6" fill="#143149"/>
+    <path d="M15 37h430v58H15zM15 138h430v58H15z" fill="url(#converterGrid)"/>
+    <path class="converter-zero" d="M24 59h412M24 161h412"/><text x="13" y="64">0</text><text x="13" y="166">0</text>
+    <text class="converter-label" x="25" y="29">入力：交流</text><text class="converter-label" id="converterOutLabel" x="25" y="130"></text>
+    <path id="converterIn" fill="none"/><path id="converterOut" fill="none"/>
+   </svg>
+   <div class="converter-readout"><div><label for="converterRippleMeter">出力のゆれ（ゲーム内の目安）</label><meter id="converterRippleMeter" min="0" max="100" low="15" high="60" optimum="0" value="100"></meter></div><output id="converterRipple"></output><span id="converterLamp" aria-hidden="true">✦</span></div>
+   <div class="converter-parts" role="group" aria-label="入れる部品">
+    <button type="button" data-part="bridge" aria-label="ダイオードブリッジ"><b>① ダイオード<br>ブリッジ</b><small>波を上に返す</small></button>
+    <button type="button" data-part="capacitor" aria-label="コンデンサ"><b>② コンデンサ</b><small>谷を浅くする</small></button>
+    <button type="button" data-part="coil" aria-label="コイル"><b>③ コイル</b><small>ゆれを小さく</small></button>
+   </div>
+   <p id="converterNote" role="status"></p>
+  </section>
+  <section id="elecLed" aria-label="LED照明の点灯シミュレーション" hidden>
+   <svg viewBox="0 0 360 185" role="img" aria-label="交流が電源回路を通り、直流でLEDチップが光る。放熱板とカバーのある丸い照明。">
+    <path class="led-rays" d="M127 75H233L290 3H70Z" fill="#ffe489" opacity=".55"/>
+    <g class="led-cover"><ellipse cx="180" cy="53" rx="68" ry="19" fill="#fff8d6" fill-opacity=".86" stroke="#fbe8ad" stroke-width="3"/></g>
+    <rect x="113" y="97" width="134" height="11" rx="3" fill="#b0bdd2"/>
+    <path d="M126 108v13m15-13v13m15-13v13m15-13v13m15-13v13m15-13v13m15-13v13m15-13v13" stroke="#8d9caf" stroke-width="8"/>
+    <rect x="117" y="82" width="126" height="14" rx="4" fill="#3c806b"/>
+    <g class="led-chip" fill="#fff184" stroke="#fff5c0" stroke-width="2"><rect x="133" y="76" width="18" height="10" rx="2"/><rect x="159" y="76" width="18" height="10" rx="2"/><rect x="185" y="76" width="18" height="10" rx="2"/><rect x="211" y="76" width="18" height="10" rx="2"/></g>
+    <g class="led-ac" fill="none" stroke="#70dff1" stroke-width="3"><path d="M18 146q9-18 18 0t18 0t18 0t18 0"/></g>
+    <g class="led-driver"><rect x="109" y="135" width="110" height="27" rx="6" fill="#4a886e"/><text x="164" y="154" fill="#fff7d8" text-anchor="middle" font-size="15">電源回路</text></g>
+    <path class="led-dc" d="M236 146h96m-9-5 9 5-9 5" fill="none" stroke="#ffbc8a" stroke-width="3"/>
+    <text x="54" y="179" fill="#bceef0" text-anchor="middle" font-size="15">交流</text><text x="282" y="179" fill="#ffd7b9" text-anchor="middle" font-size="15">直流</text>
+   </svg>
+   <p id="ledNote" role="status" aria-live="polite"></p>
+   <div class="elec-buttons"><button type="button" id="ledAdvance">スイッチを いれる</button></div>
+  </section>
+  <p id="elecStatus" role="status" aria-live="polite"></p>
+  <div class="elec-footer"><button id="elecMenuBack" type="button" hidden>ゲームえらび</button><button id="elecRetry" type="button" hidden>もういちど</button></div>
+ </article>
+</dialog>
+<dialog id="liveRoom" aria-labelledby="liveTitle">
+  <h2 class="live-heading" id="liveTitle"><small>はつでんき ミッション</small>ブロリーズの やがいライブ</h2>
+  <figure class="live-photo"><img src="props/broories-stage.webp?v=97" alt="いそまるのベース、みかんのドラム、クキゾウのギター。ブロリーズの3人。" width="1000" height="415"><span class="live-cast-shape" aria-hidden="true"><i></i><i></i><i></i></span><canvas aria-hidden="true"></canvas></figure>
+  <span id="liveCircuitState"></span><p id="liveNote" role="status"></p>
+  <div class="live-actions"><button id="liveStep" type="button"></button><button id="liveClose" type="button"></button></div>
+</dialog>
+<script type="module" src="town.mjs?v=122"></script></body></html>

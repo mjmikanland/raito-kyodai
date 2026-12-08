@@ -1,0 +1,42 @@
+#labOrange{position:absolute;z-index:3;left:33%;top:56%;transform:translate(-50%,-50%);white-space:nowrap;min-height:42px;padding:5px 8px;font-size:clamp(11px,2.75vw,16px);--light:#fff0b8;--face:#edbc78;--drop:#b37d4f}
+#orangeLab{width:min(94vw,530px);padding:8px 12px 14px}
+#orangeLab .dialogbar{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#orangeLab h2{margin:0 0 5px;color:#985c46}
+#orangeDrawing{display:block;width:100%;max-height:28dvh;text-align:center}
+#orangeDrawing text{font:900 13px var(--story-hand)}
+.orange-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:8px 0}
+.orange-actions button,#orangeClose,#orangeSound{min-height:43px;padding:4px 8px;font-size:clamp(11px,3.4vw,16px)}
+.orange-actions button:disabled{opacity:.46;cursor:default}
+.orange-device button{--face:#bacabc;--light:#e3edc7}
+.orange-device button[aria-pressed=true]{--face:#8bb5a3;--light:#c1dfc4;--drop:#638879}
+.orange-info{font-size:12px;color:#6b5948;margin:7px 0 0}
+.orange-info a{color:#685348}
+#orangeNote{min-height:2.4em;margin:7px 0;font-weight:900;color:#724f41}
+.orange-current{stroke-dasharray:5 7;animation:go-current 1.15s linear infinite}
+@keyframes go-current{to{stroke-dashoffset:-24}}
+@media(prefers-reduced-motion:reduce){.orange-current{animation:none}}
+#orangeHouse{width:min(94vw,530px);padding:8px 12px 15px}
+#orangeHouse h2,#orangeHouse p{margin:4px 0 6px}
+#houseOrangeDrawing svg{width:100%;display:block;max-height:28dvh;overflow:visible}
+#houseOrangeDrawing text{font:900 18px var(--story-hand)}
+.house-bulb-glow,.house-red-line path,.house-black-line path,.house-electrode-cu,.house-electrode-zn{opacity:0}
+#orangeHouse[data-copper=true] .house-electrode-cu,#orangeHouse[data-zinc=true] .house-electrode-zn,#orangeHouse[data-red=copper] .red-ok,#orangeHouse[data-red=zinc] .red-wrong,#orangeHouse[data-black=zinc] .black-ok,#orangeHouse[data-black=copper] .black-wrong,#orangeHouse[data-on=true] .house-bulb-glow{opacity:1}
+#orangeHouse[data-on=true] .house-orange-lamp{fill:#ffdf76}
+.orange-house-lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;text-align:center}
+.orange-house-lines button{min-height:39px;padding:4px;font-size:clamp(12px,3.25vw,15px)}
+.orange-house-lines button[aria-pressed=true]{--face:#a7ba97;--light:#e0ebbe}
+#houseOrangeNote{font-weight:900;color:#714d3d}
+#generationLab{width:min(95vw,510px);padding:10px 13px 14px}
+#generationLab h2{margin:3px 0;color:#785441}
+#genDrawing svg{width:100%;max-height:32dvh;display:block}
+.gen-halo,.gen-power,.gen-flow{opacity:0}
+#generationLab[data-kind=wind][data-step="0"] :is(.gen-tower,.gen-rotor){visibility:hidden}
+#generationLab[data-kind=hydro]:not([data-step="0"]) .gen-gate{transform:translateY(-27px)}
+#generationLab[data-kind=hydro]:not([data-step="0"]) .gen-flow,#generationLab[data-kind=wind]:is([data-step="2"],[data-step="3"]) .gen-flow{opacity:1;animation:gen-flow 1.3s linear infinite}
+#generationLab[data-kind=hydro]:not([data-step="0"]) .gen-rotor,#generationLab[data-kind=wind]:is([data-step="2"],[data-step="3"]) .gen-rotor{animation:gen-spin 3s linear infinite}
+#generationLab[data-step="3"] :is(.gen-halo,.gen-power){opacity:1}
+#generationLab[data-step="3"] .gen-lamp{fill:#ffe06f}
+#genNote{font-weight:900;color:#6d513c;min-height:2em;margin:7px 0}
+@keyframes gen-flow{to{stroke-dashoffset:-42}}
+@keyframes gen-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#generationLab :is(.gen-flow,.gen-rotor){animation:none!important}}

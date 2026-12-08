@@ -1,0 +1,34 @@
+#centralShop{width:min(94vw,570px);padding:0 12px 12px}
+#centralTag{font-weight:900;color:#766455}
+#centralClose,#centralAction,#centralExtra{min-height:44px}
+#centralExtra{pointer-events:auto;font-size:12px;margin-top:5px;padding:4px 6px;word-break:keep-all;--face:#b6caa7;--light:#edf1cc}
+#centralAction{margin:8px 0;padding:5px 13px;--face:#aacdba;--light:#dfedc8;--drop:#759580}
+#centralNote{font-weight:900;min-height:1.7em;margin:7px 0 0;color:#634b3f}
+.solar-display,.shop-shelf,.solar-roof{border:2px solid #97745f;border-radius:14px;background:#f0d6ac;box-shadow:inset 0 0 0 3px #fff1ca}
+.solar-display{padding:7px;text-align:center}.solar-display svg{display:block;width:min(100%,240px);height:min(28dvh,160px);margin:auto}
+.shop-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:11px 8px 14px;background:repeating-linear-gradient(0deg,#d2ab81 0 6px,#f2d9b4 6px 23px)}
+.shop-shelf button{font-size:clamp(11px,3vw,16px);padding:3px;word-break:keep-all}
+.shop-shelf svg{display:block;width:100%;max-height:110px}
+.solar-roof{height:clamp(113px,24dvh,156px);position:relative;overflow:hidden;background:linear-gradient(#b9d8dd,#f6e7b9)}
+.roof-outline{position:absolute;background:#aa8979;left:10%;top:32%;width:80%;height:44%;clip-path:polygon(11% 0%,88% 0%,100% 100%,0 100%)}
+.roof-wall{position:absolute;left:10%;top:76%;width:80%;height:24%;text-align:center;background:#fff0be;border-top:5px solid #80a580;color:#385944;font-weight:900}
+.sunball{position:absolute;right:10%;top:12%;width:34px;height:34px;border-radius:50%;background:#f9da77;box-shadow:0 0 12px #fff4a7}
+.roof-panel{position:absolute;left:33%;top:17%;width:34%;height:57%;opacity:.24}.installed .roof-panel{opacity:1}.roof-panel svg{width:100%;height:100%}
+.solar-demo{margin-top:8px;border:1px solid #886955;border-radius:12px;background:#fff3cc;padding:6px 7px;display:flex;align-items:center;justify-content:space-between;gap:7px}
+.solar-flow,.solar-switch{display:flex;align-items:center;gap:5px}.solar-switch button{min-height:43px;padding:4px 8px}
+.solar-switch button[aria-pressed=true]{--face:#779d8f;--light:#bedabd}
+.solar-flow span{display:grid;place-items:center;width:27px;height:27px;font-weight:900;color:#89663d}
+.solar-flow i{height:2px;width:12px;background:#a6a085}.solar-flow .solar-cell{border:2px solid #60896a;border-radius:3px;background:#a8c18c;color:#445b43}
+.solar-flow .solar-bulb{border-radius:50%;background:#aea79b;color:#847e70}
+.solar-demo.dark{background:#d3d8db}.solar-demo.dark .solar-bulb{background:#ffd777;color:#b17a3d;box-shadow:0 0 12px #ffe49e}
+.bakery-visitors{grid-column:1/-1;display:flex;justify-content:center;gap:10px;background:#ffedcb;border-radius:12px;padding:5px}
+.bakery-visitors button{display:grid;justify-items:center;min-width:92px;--face:#edd0a7;--light:#fff0c6;--drop:#b47858}
+.bakery-visitors i{display:block;width:54px;height:66px;background-size:800% 300%;background-position:0 0;background-repeat:no-repeat}
+.shop-shelf [data-food][aria-pressed=true]{--face:#d8936e;--light:#f8d790;outline:2px solid #925643;outline-offset:1px}
+.bakery-visitors{position:relative}
+.bakery-effect{grid-column:1/-1}
+.bakery-beam{display:grid;justify-items:center;gap:2px;margin:6px 0;color:#9e315c}
+.bakery-beam b{color:#9e315c;background:#fff0d8;border:2px solid #de7294;box-shadow:0 3px #b85d7c;border-radius:999px;padding:3px 10px;transform:rotate(-4deg);font-size:clamp(15px,4.4vw,22px)}
+.bakery-beam svg{width:min(100%,320px);max-height:88px;animation:bakery-kiss .55s ease-out both}
+@keyframes bakery-kiss{from{opacity:0;transform:scaleX(.3);transform-origin:left}to{opacity:1;transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.bakery-beam svg{animation:none}}

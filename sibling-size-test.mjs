@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {SIBLING_SIZE_FACTOR as k} from './dist/sibling-size.mjs';
+import {OUTSIDE_SIBLING_SCALE as outside} from './dist/party.mjs';
+import {roomBeamY} from './dist/lab-intro.mjs';
+assert.equal(k,2/3);assert.equal(outside,.92*k);
+const src=async name=>readFile(new URL('./dist/'+name,import.meta.url),'utf8');
+const [world,iso,lab,html,cave]=await Promise.all(['town-world.mjs','town-iso.mjs','town.css','index.html','underworld-view.mjs'].map(src));
+assert.match(world,/pivot\.scale\.setScalar\(OUTSIDE_SIBLING_SCALE\)/);
+assert.match(iso,/\*OUTSIDE_SIBLING_SCALE,im/);
+assert.match(lab,/clamp\(68px,16%,146\.6667px\)/);
+assert.match(html,/x="339\.8333" y="220\.3333" width="59\.3333" height="72\.6667"/);
+assert.match(cave,/height=m\*3\.93\*SIBLING_SIZE_FACTOR/);
+assert(roomBeamY(75,180*k,420,.72,0)>roomBeamY(75,180,420,.72,0));
+console.log('Sibling scale 2/3 on town, lab, home sprite and underground. Lab lamp follows the resized head.');

@@ -1,0 +1,5 @@
+#mapHoops{min-height:42px;margin:5px 6px 0 0;padding:4px 9px}
+#hoopScore{font-size:13px;color:#734521;font-weight:900}
+.actions #interact.hoop-shot:not(:disabled){--face:#914328;--light:#b66536;--outline:#683826;--drop:#65311e}
+@media(max-width:375px){#hoopScore{font-size:12px}}
+#game.hoops-local #toast{top:auto;bottom:calc(var(--controls) + 121px);font-size:15px;padding:6px 12px}

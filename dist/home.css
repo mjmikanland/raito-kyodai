@@ -1,0 +1,58 @@
+#homeRoom{width:min(94vw,570px);max-height:94dvh;padding:0 13px 12px;overscroll-behavior:contain}
+#homePowerState{font-size:13px;color:#604e44;margin:0}
+#homeScene{display:block;width:100%;max-height:38dvh;background:#f4d9ac;border:1.5px solid #876451;border-radius:14px;overflow:hidden}
+#homeScene [data-home-appliance]{cursor:pointer}
+#homeRoom .home-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.home-controls button,#homeDrinks button{min-height:44px;padding:4px 5px}
+#homeBreaker{--face:#abbea4;--light:#e6eccd;--drop:#637b5c}
+#homeRoom[data-breaker=off] #homeBreaker{--face:#eda56d;--light:#ffe5a9;--drop:#9e673d}
+#homeStatus{font-size:15px;font-weight:900;min-height:2em;margin:9px 0 2px;color:#674633}
+#homeDrinks:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+#homeDrinkQuestion{grid-column:1/-1;margin:0;color:#674633;font-weight:900}
+#homeTea{--face:#b8cea1;--drop:#78976c}
+#homeRoom[data-kitchen="0"] #homeFridge{grid-column:1/-1}
+#homeRoom[data-kitchen="0"] :is([data-home-appliance="kettle"],[data-home-appliance="micro"]),#homeRoom[data-kitchen="1"] [data-home-appliance="micro"]{cursor:default}
+#homeRoom[data-kitchen="0"] [data-home-appliance="breaker"]{cursor:default}
+#homeWater{--face:#afcfdf;--drop:#729cae}#homeJuice{--face:#f5bb76;--drop:#b27d46}
+.home-dim,.home-steam,.home-micro-lit{opacity:0;transition:opacity .22s}
+.home-dim,.home-steam,.home-micro-lit{pointer-events:none}
+#homeRoom[data-power=off] .home-dim{opacity:.64}
+#homeRoom[data-power=off] .home-lamp{fill:#b49e83;filter:none}
+#homeRoom[data-breaker=off] .home-lever{transform:translateY(14px);fill:#f29d6e}
+#homeRoom[data-job=micro] .home-micro-lit{opacity:1;animation:kitchenheat .7s ease-in-out infinite alternate}
+#homeRoom[data-job=kettle] .home-steam{opacity:1;animation:kitchenheat .8s ease-in-out infinite alternate}
+@keyframes kitchenheat{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){#homeScene *{transition:none;animation:none!important}}
+#mapHome{min-height:42px;margin:5px 6px 0 0;padding:4px 9px}
+#homeRoom[data-power=off] .home-glow{opacity:0}
+.home-controls button,#homeDrinks button{word-break:keep-all;font-size:clamp(14px,3.7vw,16px)}
+
+.fridge-open,.fridge-gl{visibility:hidden}
+#homeRoom[data-fridge=open] .fridge-open,#homeRoom[data-gl=ready] .fridge-gl{visibility:visible}
+#homeRoom[data-fridge=open] .fridge-closed,#homeRoom[data-gl=ready] .fridge-render{visibility:hidden}
+#homeFridgeCanvas{display:block;width:100%;height:100%;pointer-events:none}
+#homeTitle{line-height:1.2;font-size:clamp(14px,4.3vw,22px)}
+#homeTitle span{display:block;white-space:nowrap}
+#homeRoom .dialogbar{gap:6px}
+#homeHotChoices:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+#homeHotChoices button,#homeMealBack{padding:5px 7px;min-height:44px;word-break:keep-all;font-size:clamp(13px,3.7vw,16px)}
+#homeSoup{--face:#c79d7f;--light:#fae2bb;--drop:#916852}
+#homeNoodles{--face:#e6a694;--light:#f8dac1;--drop:#9f6656}
+#homeMealScene h3{margin:1px 0 6px;font-size:clamp(16px,4.25vw,21px);color:#81483a}
+#homeMealScene svg{display:block;width:100%;border:1.5px solid #88604e;border-radius:13px;max-height:47dvh;background:#f3dbad}
+#homeMealWords{margin:8px 0;color:#674633;font-weight:900;line-height:1.5}
+#homeMealBack{--face:#b9ceac;--light:#e7eed0;--drop:#75906c}
+.meal-soup,.meal-noodles{display:none}
+[data-meal=soup] .meal-soup,[data-meal=noodles] .meal-noodles{display:inline}
+[data-meal=soup] .meal-sip{animation:home-sip 3.9s ease both}
+[data-meal=soup] .meal-sip.other{animation-delay:.25s}
+[data-meal=noodles] .meal-pour{animation:home-pour 1.76s ease both}
+[data-meal=noodles] .meal-slurp{animation:home-slurp 3.45s 1.19s ease both}
+.meal-steam{animation:home-steam 1.8s ease-in-out 3 both}
+@keyframes home-sip{0%,13%,100%{transform:translateY(0)}35%,68%{transform:translateY(-22px) rotate(-8deg)}}
+@keyframes home-pour{0%{opacity:0}13%,55%{opacity:1}91%,100%{opacity:0}}
+@keyframes home-slurp{0%,24%{opacity:0;transform:translateY(10px)}45%,75%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-7px)}}
+@keyframes home-steam{0%{opacity:0;transform:translateY(4px)}38%{opacity:.9}100%{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.meal-sip,.meal-pour,.meal-slurp,.meal-steam{animation:none!important}.meal-pour{display:none}[data-meal=soup] .meal-sip{transform:translateY(-25px)}}
+
+#homeMealWords{word-break:keep-all;overflow-wrap:anywhere}

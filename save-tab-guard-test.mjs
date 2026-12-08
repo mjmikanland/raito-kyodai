@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {createSaveGuard} from './dist/save-tab-guard.mjs';
+const store=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)}};
+const browserLocks=()=>{const active=new Set();return {async request(name,options,run){if(active.has(name))return run(null);active.add(name);try{return await run({name})}finally{active.delete(name)}}}};
+const storage=store(),locks=browserLocks(),errors=[];
+const setup=(overrides={})=>createSaveGuard({storage,locks,key:'progress',onError:code=>errors.push(code),...overrides});
+const a=setup(),b=setup(),other=setup({storage:store(),locks:browserLocks()});
+assert(await a.acquire());assert.equal(await b.acquire(),false);assert.equal(errors.at(-1),'busy');
+assert(await other.acquire());
+assert(a.write('{"fish":"Ayu"}'));assert(other.write('{"fish":"Yamame"}'));
+a.release();await Promise.resolve();
+assert.equal(await b.acquire(),false);assert.equal(errors.at(-1),'stale');
+const reloaded=setup();assert(await reloaded.acquire());assert(reloaded.write('{"fishBoth":true}'));
+assert.equal(storage.getItem('progress'),'{"fishBoth":true}');
+const fallback=setup({locks:null});assert(await fallback.acquire());storage.setItem('progress','{"fish":"other tab"}');
+assert.equal(fallback.write('{}'),false);assert.equal(storage.getItem('progress'),'{"fish":"other tab"}');
+const isolated=setup({storage:store(),test:true});assert(await isolated.acquire());assert(isolated.write('test'));
+reloaded.release();other.release();console.log('Independent browser stores, busy tab, stale snapshot and protected older-browser writes passed.');

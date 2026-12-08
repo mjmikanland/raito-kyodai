@@ -1,0 +1,62 @@
+#somenRoom{width:min(92vw,550px);max-height:94dvh;padding:clamp(11px,3vw,20px);color:#446149;background:var(--grain),#fbf1d5;border:2px solid #9d805c;border-radius:21px;text-align:center}
+.somen-header,.somen-tally{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.somen-header{margin-bottom:8px;text-align:left}
+.somen-header small{color:#866c51;font-weight:800;font-size:clamp(12px,3vw,15px)}
+.somen-header h2{margin:0;font-size:clamp(24px,6.7vw,39px);line-height:1.13}
+#somenClose{min-height:44px}
+.somen-tally{margin:6px 0;font-size:clamp(13px,3.7vw,17px);font-weight:800;color:#5b6952}
+.somen-tally b{font-size:1.2em;color:#396451}
+#somenStream{display:block;width:100%;height:auto;max-height:49dvh;touch-action:manipulation}
+#somenWindow{cursor:pointer;transition:fill .12s,stroke .12s}
+#somenWindow.somen-ready{fill:#fff0a876;stroke:#fff9c0;filter:drop-shadow(0 0 5px #ffe564)}
+.somen-pieces{pointer-events:none}
+.somen-ripples{animation:somen-current 1.02s linear infinite}
+@keyframes somen-current{to{stroke-dashoffset:-48}}
+#somenNote{margin:9px 0;min-height:2.5em;font-size:clamp(14px,4vw,17px);font-weight:800;line-height:1.25}
+#somenAction{min-width:min(205px,100%);min-height:51px;color:#3c533d;--face:#acd49b;--light:#ecf1c6;--outline:#6f915c;--drop:#6e956c;font-size:clamp(16px,4.5vw,20px);touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){.somen-ripples{animation:none}#somenWindow{transition:none}}
+
+.somen-feed,.somen-stream-water,#somenStream .somen-ripples{opacity:0;transition:opacity .35s ease}
+#somenStream[data-flow=true] :is(.somen-feed,.somen-stream-water,.somen-ripples){opacity:1}
+.somen-feed{animation:somen-current 1.2s linear infinite}
+#somenWindow{pointer-events:all}
+@media(prefers-reduced-motion:reduce){.somen-feed{animation:none}}
+
+#somenPeachScene{display:none;pointer-events:none}
+#somenStream[data-peach=true] #somenPeachScene{display:block}
+#somenRoom:has(#somenStream[data-peach=true]) #somenNote{white-space:pre-line;color:#47746c;font-size:clamp(16px,4.5vw,21px)}
+#somenStream[data-peach=true] #somenPeachDrift{animation:peach-drift 3.22s cubic-bezier(.18,.61,.48,1) both}
+#somenStream[data-peach=true] .peach-bob{transform-origin:0 -14px;animation:peach-bob .96s ease-in-out 4}
+#somenStream[data-peach=true] .peach-current{animation:peach-current 1.6s linear infinite}
+#somenStream[data-peach=true] .peach-wake{animation:peach-wake 1.05s ease-out 3;transform-origin:0 3px}
+@keyframes peach-drift{
+ 0%{transform:translate(290px,-105px) scale(.57)}
+ 38%{transform:translate(166px,-77px) scale(.72)}
+ 72%{transform:translate(69px,-26px) scale(.92)}
+ 100%{transform:none}
+}
+@keyframes peach-bob{0%,100%{transform:none}48%{transform:translateY(-5px) rotate(-4deg)}}
+@keyframes peach-current{to{stroke-dashoffset:50}}
+@keyframes peach-wake{0%{transform:scale(.7);opacity:.72}100%{transform:scale(1.17);opacity:.2}}
+@media(prefers-reduced-motion:reduce){#somenPeachScene *,#somenStream[data-peach=true] #somenPeachDrift{animation:none!important}}
+
+.somen-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px}
+#somenClimb[hidden]{display:none}
+#somenClimb{min-height:51px;--face:#efd190;--light:#fff3c2;--outline:#8b6b59;--drop:#9a8063;color:#51445a;font-weight:800}
+#somenMomotaro,#somenSkyBridge{display:none;pointer-events:none}
+#somenStream[data-momotaro=true] #somenMomotaro,#somenStream[data-somen-ascent=true] #somenSkyBridge{display:block}
+#somenStream[data-momotaro=true] .peach-bob{display:none}
+#somenStream[data-momotaro=true] #somenMomotaroJump{animation:somen-momotaro-pop .72s cubic-bezier(.22,.83,.35,1.1) both}
+#somenPeachShell path:first-child{transform-origin:-13px -12px;animation:peach-open-left .48s ease-out both}
+#somenPeachShell path:last-child{transform-origin:13px -12px;animation:peach-open-right .48s ease-out both}
+#somenStream[data-somen-ascent=true] #somenAscendBamboo{transform-origin:202px 230px;animation:somen-bamboo-up .9s ease-out both}
+#somenRoom:has(#somenStream[data-somen-ascent=true]) #somenNote{font-size:clamp(17px,5vw,24px)}
+@keyframes somen-bamboo-up{from{transform:scaleY(.13)}to{transform:none}}
+@keyframes somen-momotaro-pop{0%{opacity:0;transform:translateY(43px) scale(.32)}56%{opacity:1;transform:translateY(-18px) scale(1.05)}100%{opacity:1;transform:none}}
+@keyframes peach-open-left{from{transform:none}to{transform:translate(-19px,4px) rotate(-26deg)}}
+@keyframes peach-open-right{from{transform:none}to{transform:translate(19px,4px) rotate(26deg)}}
+@media(prefers-reduced-motion:reduce){
+ #somenMomotaroJump,#somenAscendBamboo{animation:none!important}
+ #somenPeachShell path:first-child{animation:none;transform:translate(-19px,4px) rotate(-26deg)}
+ #somenPeachShell path:last-child{animation:none;transform:translate(19px,4px) rotate(26deg)}
+}

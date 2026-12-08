@@ -1,0 +1,70 @@
+#riverFishRoom{width:min(94vw,590px);max-height:92dvh;padding:0 12px 13px;overscroll-behavior:contain;color:#57443a}
+#riverFishRoom h3{font-size:clamp(17px,5.3vw,25px);margin:3px 0;text-align:center;color:#365f51}
+#riverFishRoom button,#mapFishing,#mapGrill,#mapFishLog{min-height:44px;padding:5px 9px;font-size:clamp(14px,4vw,17px)}
+#riverFishRoom .dialogbar small{color:#4a695a;font-weight:800}
+.fish-tabs,.fish-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:7px 0}
+.fish-tabs[hidden]{display:none}
+.fish-actions button{--face:#aac9b0;--light:#dff0d4;--drop:#62866f}
+#fishRiverArt{width:100%;max-height:36dvh;aspect-ratio:2/1;display:block;background:#dbe4bc;border:1.5px solid #77917d;border-radius:13px;overflow:hidden}
+#fishFloat,#fishLine{visibility:hidden}
+#fishRiverArt:is([data-cast=wait],[data-cast=bite]) :is(#fishFloat,#fishLine){visibility:visible}
+#fishRiverArt[data-cast=wait] #fishFloat{animation:fish-bob 1.34s ease-in-out infinite alternate}
+#fishRiverArt[data-cast=bite] #fishFloat{animation:fish-tug .27s ease-in-out infinite alternate}
+#fishSplash{visibility:hidden}
+#fishRiverArt[data-cast=bite] #fishSplash{visibility:visible;animation:fish-wave .4s ease-in-out infinite alternate}
+@keyframes fish-bob{to{translate:0 3px}}
+@keyframes fish-tug{to{translate:0 12px;opacity:.68}}
+@keyframes fish-wave{to{opacity:.35}}
+#fishStatus,#fishCookStatus,#fishCaughtText{font-size:clamp(14px,4.1vw,18px);font-weight:800;text-align:center;margin:6px 0;line-height:1.42}
+#fishStatus:empty{display:none}
+#fishRiverArt[data-cast=bite]+#fishStatus{color:#a33821;font-size:clamp(17px,5.2vw,22px)}
+#fishCatch{border:2px solid #d5a25d;border-radius:14px;background:#fff3d0;margin:7px 0 0;padding:6px;text-align:center}
+#fishCatch img{width:min(84%,290px);height:clamp(45px,12dvh,110px);object-fit:contain;animation:fish-pop .55s cubic-bezier(.14,.93,.35,1.2) both;filter:drop-shadow(0 3px 2px #9c825d60)}
+@keyframes fish-pop{from{transform:translateY(12px) rotate(-14deg) scale(.63);opacity:0}to{transform:none;opacity:1}}
+#fishRecords{list-style:none;padding:0;margin:5px 0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#fishRecords li{background:#fcf1d9;border:1.5px solid #a7a989;border-radius:11px;padding:7px;text-align:center;min-width:0;color:#5c4b44}
+#fishRecords li b{font-size:17px;color:#425e53}
+#fishRecords p{margin:3px 0;font-size:13px;font-weight:750;line-height:1.38}
+#fishRecords small{font-size:12px}
+#fishRecords img{width:100%;height:clamp(44px,11dvh,90px);object-fit:contain;display:block}
+#fishCookArt{display:grid;position:relative;place-items:center;width:100%;height:clamp(120px,29dvh,240px);isolation:isolate;border:1.5px solid #a48062;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at bottom,#e4b37b,#f6e4bb 72%)}
+#fishGrillImg{width:100%;max-width:450px;height:100%;position:absolute;inset:0;margin:auto}
+#fishCookArt[data-cook]:not([data-cook=done]){height:auto;aspect-ratio:2/1;max-width:450px;margin-inline:auto}
+#fishCookImg{width:56%;height:46%;object-fit:contain;position:absolute;top:26%;left:22%;filter:drop-shadow(0 2px 1px #241813aa)}
+#fishCookArt[data-cook=front] #fishCookImg{animation:grill-place .26s ease-out both}
+@keyframes grill-place{from{translate:0 -14px;scale:1.09;opacity:.6}to{translate:0 0;scale:1;opacity:1}}
+#fishCookArt[data-cook=turn] #fishCookImg{filter:sepia(.38) saturate(1.35) brightness(.91) drop-shadow(0 2px 1px #241813aa)}
+#fishCookArt:is([data-cook=back],[data-cook=serve]) #fishCookImg{transform:scaleY(-1);filter:sepia(.48) saturate(1.5) brightness(.86) drop-shadow(0 -2px 1px #241813aa)}
+#fishCookArt[data-cook=back] #fishCookImg{animation:grill-turn .34s ease-out both}
+@keyframes grill-turn{0%{transform:scaleY(1)}50%{transform:scaleY(.06);translate:0 -7px}100%{transform:scaleY(-1)}}
+#fishCookArt[data-cook=done] #fishCookImg{top:28%;filter:sepia(.55) saturate(1.67) brightness(.93)}
+#fishCookArt[data-cook=done] #fishGrillImg{display:none}
+#fishPlate,#fishCookLine,.fish-steam{display:none}
+#fishCookArt[data-cook=done] #fishPlate{display:block;background:#fcf0d7;box-shadow:inset 0 0 0 4px #bf7b5c,inset 0 0 0 7px #edd1ae,0 4px 0 #b8885a;border-radius:50%;width:62%;height:55%;transform:translateY(12%)}
+#fishCookArt:is([data-cook=front],[data-cook=back]) :is(#fishCookLine,.fish-steam){display:block}
+#fishCookLine{position:absolute;bottom:4%;height:7px;width:60%;border-radius:10px;background:linear-gradient(90deg,#b36532 var(--fish-t,0%),#fff0c9 var(--fish-t,0%));border:1px solid #a1715a}
+.fish-steam{position:absolute;top:1%;width:31%;height:33%;overflow:visible;animation:fish-vapor .75s alternate infinite ease-in-out}
+@keyframes fish-vapor{to{transform:translateY(-7px);opacity:.45}}
+@media(prefers-reduced-motion:reduce){#riverFishRoom *{animation:none!important}}
+#fishModelSlot canvas{width:min(97%,390px);height:clamp(65px,17dvh,150px);display:block;margin:auto}
+#fishModelMessage:not(:empty){display:block;margin:5px 0;font-size:13px;font-weight:750}
+.game-menu{min-height:44px;background:#f1dab6;color:#563c2d;border:1.5px solid #927052;border-radius:12px;padding:4px 10px;font-size:clamp(13px,3.7vw,16px);font-weight:900;box-shadow:2px 3px #98745767}
+.opening-page .game-menu{margin-top:8px}
+#collectionMenu [hidden]{display:none!important}
+#collectionList{display:grid;gap:9px;text-align:center;padding:8px 2px}
+#collectionList p,#collectionSummary{margin:4px 0 9px;text-align:center}
+#collectionList button,#collectionBack,#collectionClose{min-height:44px}
+#collectionRows{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#collectionRows:empty{display:none}
+#collectionRows li{display:grid;justify-items:center;gap:2px;border:1.5px solid #ba9e79;background:#fff3d9;padding:7px 3px;border-radius:11px;font-size:14px;overflow-wrap:anywhere;text-align:center}
+.collection-token{background:var(--token);border:1px solid #896e5c;border-radius:50%;height:28px;width:28px;line-height:26px;color:#624339}
+#collectionRows small{font-size:12px}
+@media(max-height:540px){.tools .game-menu{display:none}}
+#collectionRows[hidden],#collectionPreview[hidden],#patrolSound[hidden]{display:none}
+#collectionRows li.has-picture{padding:0;overflow:hidden}
+#collectionRows .collection-prize{display:grid;justify-items:center;align-content:center;gap:2px;min-height:106px;width:100%;padding:6px;background:#fff4d7;border:0;border-radius:9px;box-shadow:none;font:inherit;color:#553d34}
+#collectionRows .collection-prize:focus-visible{outline:2px solid #a15e3e;outline-offset:-4px}
+.collection-prize-img{display:block;width:100%;height:clamp(52px,10dvh,94px);object-fit:contain}
+#collectionPreview{text-align:center;margin:9px auto 12px}
+#collectionPreviewPic{display:block;width:min(100%,280px);height:clamp(120px,32dvh,260px);object-fit:contain;margin:auto}
+#collectionPreviewName{font-size:19px;font-weight:800;margin:8px 0}

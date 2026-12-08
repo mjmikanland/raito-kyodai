@@ -1,0 +1,19 @@
+#bakeryPowerRoom{width:min(94vw,480px);padding:9px 12px 15px;color:#573a39}
+#bakeryPowerRoom h2{font-size:clamp(17px,4.4vw,25px)}
+#bakeryPowerRoom button{min-height:44px}
+.bakery-power-interior{border:2px solid #97745f;border-radius:15px;background:#e8c49e;overflow:hidden}
+.bakery-power-interior svg{display:block;width:100%;max-height:28dvh}
+.bakery-wall-switches{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:8px 10px 12px}
+.bakery-wall-switches button{display:grid;justify-items:center;gap:3px;line-height:1.2;padding:6px 4px;font-weight:700;font-size:clamp(13px,3.8vw,18px)}
+.bakery-wall-switches button small{border-radius:8px;padding:2px 12px;background:#645557;color:#fff4df}
+.bakery-wall-switches button[aria-pressed=true]{opacity:1;--face:#ffdc80;--light:#fff2b8;color:#553919}
+.bakery-wall-switches button[aria-pressed=true] small{background:#477849;color:#fff9e2}
+[data-shop-light=true] .bakery-warm-light{opacity:.48}
+[data-shop-light=true] .bakery-room-bulb{fill:#fff5a2}
+[data-sign-light=true] .bakery-sign{fill:#fff5a2;paint-order:stroke;stroke:#a75c2c;stroke-width:.7px;font-weight:800}
+#bakeryPowerNote{text-align:center;margin:.65em 0;font-weight:700}
+#bakeryBreadGift:not([hidden]){display:flex;align-items:center;justify-content:center;gap:14px;border-radius:14px;background:#ffedb0;padding:9px 10px;text-align:center}
+#bakeryBreadGift span{font-size:clamp(30px,13vw,54px)}
+#bakeryBreadGift strong{font-size:clamp(16px,5vw,24px);line-height:1.25}
+
+#bakeryBreadGift strong{white-space:pre-line}

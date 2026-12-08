@@ -1,0 +1,31 @@
+#patrolEnding{box-sizing:border-box;width:min(100vw,780px);max-width:100vw;max-height:96dvh;margin:auto;padding:0;border:2px solid #8f735d;border-radius:24px;background:#172b4d;color:#fff5d8;text-align:center;overflow:auto;box-shadow:0 16px 70px #121830a0}
+#patrolEnding::backdrop{background:#15182ed9}
+.ending-stage{position:relative;height:clamp(225px,56dvh,510px);overflow:hidden;background:#98c4d9}
+.ending-stage>svg.scene{display:block;width:100%;height:100%;position:absolute;inset:0}
+.ending-text{padding:13px 14px 18px;background:linear-gradient(#243853,#172b4d)}
+.ending-text h2{font-size:clamp(20px,6vw,34px);margin:0}
+.ending-text p{margin:6px auto 13px;max-width:30em}
+#patrolEnding[data-act=space] #ufoStory{white-space:pre-line}
+.ending-text button{min-height:44px;padding:6px 15px}
+#patrolEnding[data-act=town] .ending-space,#patrolEnding[data-act=space] .ending-town{display:none}
+.ending-space{background:radial-gradient(ellipse at 45% 95%,#263d6a,#0b1128 70%)}
+.ending-craft{transform-box:fill-box;transform-origin:center;animation:craft-in 7.6s ease-in-out both}
+.ending-beam{transform-box:fill-box;transform-origin:top;animation:beam-in 7.6s ease-in-out both}
+.ending-party{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:center;align-items:flex-end;gap:0;padding-bottom:7%;animation:party-float 7.6s ease-in-out both}
+.ending-party>img,.ending-party>svg{width:min(21%,125px);height:38%;object-fit:contain;object-position:bottom}
+.ending-earth-glow{animation:earth-light 2.8s ease-out both}
+.ending-earth-glow circle{filter:drop-shadow(0 0 4px #ffcb65)}
+@keyframes craft-in{0%{transform:translate(-180px,-140px) rotate(-12deg)}22%,75%{transform:translate(0,0)}100%{transform:translate(154px,-290px) scale(.38)}}
+@keyframes beam-in{0%,21%,77%,100%{opacity:0;transform:scaleY(.05)}32%,70%{opacity:.85;transform:scaleY(1)}}
+@keyframes party-float{0%,35%{transform:translateY(0);opacity:1}67%{transform:translateY(-43%) scale(.44);opacity:1}73%,100%{transform:translateY(-56%) scale(.12);opacity:0}}
+@keyframes earth-light{from{opacity:0}to{opacity:1}}
+#ropeBalance{position:relative;display:block;margin:5px 0 1px;width:min(140px,100%);height:12px;border:1px solid #937050;border-radius:99px;background:linear-gradient(90deg,#e88b79,#efd28a 24%,#86a879 43% 57%,#efd28a 76%,#e88b79)}
+#ropeBalance[hidden]{display:none}
+#ropeBalance i{position:absolute;left:var(--lean,50%);width:10px;height:16px;top:50%;transform:translate(-50%,-50%);border:2px solid #6a4b42;background:#fff4d9;border-radius:5px}
+@media(prefers-reduced-motion:reduce){.ending-craft,.ending-beam,.ending-party,.ending-earth-glow{animation:none}}
+
+#patrolEnding[data-act=space] .ending-stage{height:clamp(218px,55dvh,510px);background:#060d20}
+#patrolEnding .ending-space{background:radial-gradient(ellipse at 48% 55%,#0d1b36,#060d20 72%);overflow:hidden}
+#patrolEnding .ending-space .earth-image{opacity:.99}
+#patrolEnding .ending-earth-glow{animation:earth-light 2.2s ease-out both}
+@media(prefers-reduced-motion:reduce){#patrolEnding .ending-earth-glow{animation:none}}

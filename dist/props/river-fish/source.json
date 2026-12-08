@@ -1,0 +1,26 @@
+{
+  "ayu": {
+    "id": "AN172",
+    "original": "AN172_ayu_lod1.glb",
+    "sha256": "7054d94e4fa6ebe49c0ade15e1e76c8df0c0ba15acfe37b45cda2ebb75c1b766",
+    "size": 640572
+  },
+  "yamame": {
+    "id": "AN199",
+    "original": "AN199_yamame_lod1.glb",
+    "sha256": "2b545b78c2e6dfa2f7abead8493a5c62d2d04f365a6e347584fd70e5dee76c0c",
+    "size": 1048600
+  },
+  "rod": {
+    "id": "outdoor-0941",
+    "original": "0941_spinning_rod.glb",
+    "sha256": "61db774ffbdc31b594699a756005598e93a7d6ec4d56793d3c7ba043804bd205",
+    "size": 43372
+  },
+  "grill": {
+    "id": "outdoor-0138",
+    "original": "0138_stone_barbecue.glb",
+    "sha256": "1498a5d7f14a9bf7e0b3ad4c2b87a7b4f895b80c91491ff6724004bf6b947a9e",
+    "size": 18668
+  }
+}

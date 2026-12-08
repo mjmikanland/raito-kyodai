@@ -1,0 +1,30 @@
+{
+  "catalog": "3D素材ライブラリ v21",
+  "sourceCommit": "d970d757e097d8de8d0b805008d18220489f33d6",
+  "assets": [
+    {
+      "id": "indoor-0112",
+      "name": "二枚焼きトースター",
+      "model": "models/indoor/0112_small_appliance_02.glb",
+      "sha256": "f96cb3a75e11196b6031dc3c1d315c9789e9015497473d645701b15a3813ad2d",
+      "bytes": 10400,
+      "asset": "toaster.glb"
+    },
+    {
+      "id": "indoor-0461",
+      "name": "山形食パン",
+      "model": "models/indoor/0461_food_bakery_01.glb",
+      "sha256": "ac2f113a663b1380076a5b3923618bebfca273eec33338e183556e63aaed53ad",
+      "bytes": 12312,
+      "asset": "bread.glb"
+    },
+    {
+      "id": "indoor-0145",
+      "name": "取手付き木製まな板",
+      "model": "models/indoor/0145_cutting_05.glb",
+      "sha256": "fa91961be4bc98401873af93b2333ab645a7c7391a488626cf035e2c3dfbd003",
+      "bytes": 7348,
+      "asset": "board.glb"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+#skyStage{
+ width:100%;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;inset:0;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;
+ color:#fff3cf;background:var(--grain),radial-gradient(ellipse at 50% 42%,#796185,#27213f 93%);
+}
+#skyStage [hidden]{display:none!important}
+#skyStage h2{margin:0;font-size:clamp(20px,5vw,34px);text-align:center;line-height:1.15;text-wrap:balance}
+.sky-story{height:100%;padding:max(15px,env(safe-area-inset-top)) 12px max(17px,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;place-items:center;gap:8px;text-align:center}
+.sky-story svg{display:block;width:min(100%,740px);height:100%;min-height:0;max-height:69dvh}
+.sky-story p{margin:0;max-width:38em;font-size:clamp(15px,4vw,22px);font-weight:800}
+.sky-story .sky-safety{font-size:12px;opacity:.85}
+#skyStage button{min-height:45px}
+#skyStage :is(#skyAct,#skyReturn,#skyFlip){--face:#ffdc95;--light:#fff2c3;--outline:#774d57;--drop:#786277;color:#493249;padding:6px 12px}
+#skyIntro .sky-born,#skyIntro .sky-ascent{display:none}
+#skyIntro:is([data-act=climb],[data-act=ascent]) :is(.sky-wire-scene,.sky-safety){display:none}
+#skyIntro:is([data-act=climb],[data-act=ascent]) .sky-ascent{display:block}
+#skyIntro[data-act=birth] .sky-born{display:block;animation:sky-birth .8s ease-out both;transform-origin:217px 245px}
+#skyIntro[data-act=birth] :is(.sky-growing-bamboo,#skyHiddenPrincess,.sky-wire-light){display:none}
+#skyIntro[data-act=grow] .sky-growing-bamboo{transform-origin:216px 252px;animation:sky-grow .96s ease-out both}
+#skyIntro[data-act=grow] :is(.sky-inner-light,#skyHiddenPrincess,.sky-wire-light){animation:sky-lit 1.45s ease both}
+#skyIntro[data-act=ascent] .sky-climbers{animation:sky-climbers 1.55s ease both}
+@keyframes sky-grow{from{transform:scaleY(.12)}to{transform:none}}
+@keyframes sky-lit{0%,53%{opacity:0}100%{opacity:1}}
+@keyframes sky-birth{from{transform:translateY(16px) scale(.38);opacity:0}to{transform:none;opacity:1}}
+@keyframes sky-climbers{to{transform:translateY(-239px)}}
+#skyField{height:100%;padding:max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));display:grid;grid-template-rows:auto minmax(2.2em,auto) minmax(0,1fr) auto;gap:5px}
+.sky-top{display:flex;align-items:center;justify-content:space-between;gap:5px;max-width:690px;width:100%;margin:auto}
+#skyFieldTitle{text-align:left;font-size:clamp(17px,4.6vw,25px)}
+#skyCount{white-space:nowrap;font:bold 20px/1.1 var(--story-hand);background:#3d3159;border:1px solid #a993ae;border-radius:20px;padding:7px 11px}
+#skyNotice{margin:auto;text-align:center;font-size:clamp(13px,3.5vw,18px);line-height:1.2}
+#skyBoard{width:100%;height:100%;min-height:0;display:block;max-width:780px;justify-self:center;touch-action:none}
+#skyBoard [data-sky-switch]{cursor:pointer;touch-action:manipulation;outline:none}
+.sky-switch-halo{fill:#73689822;stroke:#907f9f;stroke-width:.55;stroke-dasharray:1 1.1}
+.sky-switch-case{fill:#6d6b90;stroke:#564268;stroke-width:.85}
+.sky-switch-lever{stroke:#ded1d8;stroke-width:1.3;stroke-linecap:round}
+[data-sky-switch] text{font:bold 3.4px sans-serif;fill:#fbede9;pointer-events:none}
+[data-sky-switch][data-on] .sky-switch-halo{fill:#ffdd8f88;stroke:#bc885e}
+[data-sky-switch][data-on] .sky-switch-case{fill:#e5b560;stroke:#955c4d}
+[data-sky-switch][data-on] .sky-switch-lever{stroke:#fff6b5}
+[data-sky-switch]:is([data-near],:focus-visible) .sky-switch-halo{stroke:#65497d;stroke-width:1.3;stroke-dasharray:none}
+.sky-controls{display:flex;align-items:center;justify-content:center;gap:9px}
+#skyStick{position:relative;display:grid;place-items:center;flex:0 0 auto;width:clamp(59px,16vw,91px);aspect-ratio:1;border:2px solid #af9eb3;border-radius:50%;background:#574765;user-select:none;touch-action:none}
+#skyStick b{position:absolute;inset:12%;display:grid;place-items:center;border:1px dashed #c7a7bd;border-radius:50%;color:#c9b4c9}
+#skyStick i{position:absolute;width:48%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:2px solid #ad87a5;background:#eac6ca;color:#795a76;font-style:normal;pointer-events:none}
+#skyFlip{max-width:46%;font-weight:800}
+#skyExit{font-size:clamp(11px,3.3vw,15px);max-width:30%;padding:5px 6px}
+#skyBolt{opacity:0;stroke:#fff8b7;stroke-width:1.75;filter:drop-shadow(0 0 2px #ffe669);pointer-events:none}
+[data-flash=true] #skyBolt{opacity:1}
+.sky-drum{transform-origin:50px 21px}
+[data-drum=true] .sky-drum{animation:sky-drumming .36s ease-in-out 3}
+@keyframes sky-drumming{40%{transform:scale(1.16,.83)}}
+#skyOutro{grid-template-rows:auto minmax(0,1fr) auto}
+.sky-tumble{transform-origin:220px 99px;animation:sky-fall 2.1s ease-in both}
+.sky-splash{opacity:0;transform-origin:220px 249px;animation:sky-splash .93s ease-out 1.6s both}
+@keyframes sky-fall{0%{transform:none}68%{opacity:1}90%,100%{transform:translateY(153px) rotate(125deg) scale(.72);opacity:0}}
+@keyframes sky-splash{0%{transform:scale(.3);opacity:0}35%{opacity:1}100%{transform:scale(1.24);opacity:.22}}
+@media(prefers-reduced-motion:reduce){.sky-story *, .sky-drum{animation:none!important}.sky-splash{opacity:1}.sky-tumble{opacity:0}}
+.sea-electric{display:none}
+#skyOutro:is([data-act=electric],[data-act=sea]) .sea-electric{display:block}
+#skyOutro:is([data-act=electric],[data-act=sea]) .sky-tumble{visibility:hidden}
+.sea-ring,.sea-oni{transform-origin:220px 241px}
+#skyOutro[data-act=electric] .sea-oni{animation:sea-jitter .22s ease-in-out 6}
+#skyOutro[data-act=electric] .sea-ring{animation:sea-expand 1.45s ease-out both}
+#skyOutro[data-act=electric] .sea-ring.middle{animation-delay:.17s}
+#skyOutro[data-act=electric] .sea-ring.outer{animation-delay:.32s}
+#skyOutro[data-act=electric] .sea-sparks{animation:sea-spark .45s ease-in-out 3}
+#skyOutro[data-act=sea] .sea-ring{opacity:.46}
+#skyOutro[data-act=sea] .sea-sparks{opacity:.62}
+@keyframes sea-expand{0%{opacity:0;transform:scale(.16)}30%{opacity:1}100%{opacity:.48;transform:scale(1)}}
+@keyframes sea-spark{0%,100%{opacity:.55}55%{opacity:1}}
+@keyframes sea-jitter{30%{transform:translateX(-2px) rotate(-4deg)}72%{transform:translateX(2px) rotate(4deg)}}

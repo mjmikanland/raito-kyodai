@@ -1,0 +1,5 @@
+#craneRoom{width:min(96vw,735px);max-height:calc(100dvh - max(7px,env(safe-area-inset-top)) - max(7px,env(safe-area-inset-bottom)));padding:0 8px 8px;overscroll-behavior:contain}
+#craneRoom .dialogbar{padding:5px 2px 6px}
+#craneRoom .dialogbar h2{word-break:keep-all}
+#craneHost iframe{display:block;border:0;border-radius:12px;width:100%;height:min(84dvh,687px);background:#092c37}
+#mapArcade{min-height:42px;margin-top:5px;padding:4px 9px}
