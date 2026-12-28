@@ -1,8 +1,11 @@
+import {addPiro} from './piro-world.mjs?v=132';
+import {addUgbeats} from './ugbeats-world.mjs?v=142';
+import {addKawakichi} from './kawakichi-world.mjs?v=142';
 import {FISH_SPOT,GRILL_SPOT,FISH_CHAIR,GRILL_CHAIRS} from './river-fishing.mjs?v=111';
 import {SOMEN_SPOT} from './somen.mjs?v=105';
 import {SKY_SEED,SKY_CLIMB} from './sky-stage.mjs?v=102';
 import {attachBand} from './live-band.mjs?v=97';
-import {LIVE_STAGE,LIVE_GENERATOR} from './live-generator.mjs?v=95';
+import {LIVE_STAGE,LIVE_GENERATOR} from './live-generator.mjs?v=132';
 import {bambooLampLevel} from './bamboo-headlamp.mjs?v=99';
 import {BURGER_CUP} from './burger-litter.mjs';
 import {ROPE,ropeHeight} from './tightrope.mjs';
@@ -10,7 +13,7 @@ import {HEART_D,heartMotion,siblingKiss} from './kiss-hearts.mjs?v=117';
 import {mikanHeart} from './mikan-face.mjs';
 import {SIGN_HEIGHT,SIGN_PAD,signTextureWidth,visibleSignBox} from './roof-sign.mjs?v=68';
 import {OUTSIDE_SIBLING_SCALE} from './party.mjs?v=97';
-import {buildFarmWorld} from './farm-world.mjs?v=66';
+import {buildFarmWorld} from './farm-world.mjs?v=123';
 import {TOWERS,towerBars,TRANSMISSION,SUBSTATION_TERMINAL} from './pylons.mjs?v=70';
 import {WIND} from './renewables.mjs?v=66';
 import {buildRiverWorld} from './river-world.mjs?v=66';
@@ -27,7 +30,7 @@ import {HOME} from './home-state.mjs';
 import {ARCADE} from './arcade-location.mjs';
 import {POLE_VIEW,poleViewWeight,poleEyeDistance} from './pole-view.mjs?v=46';
 import {PORCH} from './lab-porch.mjs?v=37';
-import {bambooWorld} from './bamboo-world.mjs?v=44';
+import {bambooWorld} from './bamboo-world.mjs?v=138';
 import {BAMBOO} from './bamboo.mjs?v=23';
 import {hasPower} from './weather.mjs?v=42';
 import {SKATE} from './skate.mjs?v=64';
@@ -41,7 +44,7 @@ import {mergeGeometries} from './vendor/jsm/utils/BufferGeometryUtils.js';
 import {heading} from './walk.mjs?v=10';
 import * as T from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/jsm/loaders/GLTFLoader.js';
-import {X,Z,ROADS_X,ROADS_Z,SPOTS,SCENERY,SOUTH_HILL,canStand} from './town-data.mjs?v=115';
+import {X,Z,ROADS_X,ROADS_Z,SPOTS,SCENERY,sceneryStyle,SOUTH_HILL,canStand,LAB_POWER_BOX} from './town-data.mjs?v=141';
 export function world(canvas){
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'low-power'});if(!gl)throw Error('no WebGL2');
  const r=new T.WebGLRenderer({canvas,context:gl});r.setPixelRatio(Math.min(1.5,devicePixelRatio||1));r.outputColorSpace=T.SRGBColorSpace;
@@ -238,9 +241,10 @@ export function world(canvas){
   }
   if(loc>=0){
    savedWindows[loc]=wins;const s=SPOTS[loc];sign(s,h*(loc===0?1.97:1.64)+.8);
-   box(s.x,.61,s.z,1.3,1.22,.68,0x567368);box(s.x,1.12,s.z+.36,.76,.22,.05,0xffc663);
-   const beam=mesh(C,s.x,6.4,s.z,.26,10.3,.26,new T.MeshBasicMaterial({color:0xffca6d,transparent:true,opacity:.42,depthWrite:false}));
-   const halo=new T.Mesh(new T.RingGeometry(1.4,1.64,32),new T.MeshBasicMaterial({color:0xffc86a,transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false}));halo.rotateX(-Math.PI/2);halo.position.set(s.x,.084,s.z);scene.add(halo);
+   const marker=loc===0?LAB_POWER_BOX:s;
+   box(marker.x,.61,marker.z,1.3,1.22,.68,0x567368);box(marker.x,1.12,marker.z+.36,.76,.22,.05,0xffc663);
+   const beam=mesh(C,marker.x,6.4,marker.z,.26,10.3,.26,new T.MeshBasicMaterial({color:0xffca6d,transparent:true,opacity:.42,depthWrite:false}));
+   const halo=new T.Mesh(new T.RingGeometry(1.4,1.64,32),new T.MeshBasicMaterial({color:0xffc86a,transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false}));halo.rotateX(-Math.PI/2);halo.position.set(marker.x,.084,marker.z);scene.add(halo);
    markers[loc]={halo,beam};
   }
   return wins;
@@ -248,7 +252,7 @@ export function world(canvas){
  const homeWindows=building(HOME.bx,HOME.bz,HOME.w,HOME.d,HOME.h,0xeee0b4,-2,0);
  const homeTrim=new T.Mesh(new T.RingGeometry(.82,1,32),new T.MeshBasicMaterial({color:0x79b69d,transparent:true,opacity:.9,side:T.DoubleSide}));homeTrim.rotateX(-Math.PI*.5);homeTrim.position.set(HOME.x,.071,HOME.z);scene.add(homeTrim);
  sign({...HOME,bx:HOME.bx+HOME.w*.39},HOME.h+3);
- SCENERY.forEach((s,i)=>building(...s,-1,i));SPOTS.forEach((s,i)=>{if(s.bx!==undefined)building(s.bx,s.bz,s.w,s.d,s.h,s.color,i,i);});
+ SCENERY.forEach(s=>building(...s,-1,sceneryStyle(s)));SPOTS.forEach((s,i)=>{if(s.bx!==undefined)building(s.bx,s.bz,s.w,s.d,s.h,s.color,i,i);});
  const courtInk=0x785b50,courtLine=0xf3dbad,courtFloor=0xc99673,hoopRed=0xc15c42;
  const courtLineMat=m(courtLine);
  const netMat=new T.LineBasicMaterial({color:0xf4ebc8,transparent:true,opacity:.9});
@@ -502,7 +506,7 @@ export function world(canvas){
  const orangeBeacon=new T.Mesh(new T.RingGeometry(.53,.68,26),orangeBeaconMat);
  orangeBeacon.rotation.x=-Math.PI/2;orangeBeacon.position.set(ORANGE_PICK.x,.047,ORANGE_PICK.z);scene.add(orangeBeacon);
  sign({...ORANGE_TREE,bx:ORANGE_TREE.x,bz:ORANGE_TREE.z,name:'みかんの 木'},4.75);
- const residents=makeResidents(scene),visitors=buildVisitors(scene);
+ const residents=makeResidents(scene),visitors=buildVisitors(scene),kawakichi=addKawakichi(scene),ugbeats=addUgbeats(scene),piro=addPiro(scene);
  const heartShape=new T.Shape(mikanHeart(0,0,1).map(([x,y])=>new T.Vector2(x,y)));
  const heartGeo=new T.ShapeGeometry(heartShape);
  const heartMat=new T.MeshBasicMaterial({color:0xed4d7b,side:T.DoubleSide,toneMapped:false});
@@ -664,6 +668,10 @@ export function world(canvas){
   sun.intensity=1.9-w.cloud*.87-w.night*.92+w.flash*.9;
   updateRiver(t,cast.renewable,cast.wire.calm);updateFarm(t,cast.farm,cast.wire.calm);
   showLive(!!cast.live?.lit,p,t);
+  const piroVisible=piro(cast.piro,p);
+  if(cast.piroTest)canvas.dataset.piro=piroVisible?"glb":"loading";
+  const djVisible=ugbeats(cast.ugbeats,p,dt,cast.kawakichiPaused,cast.ugbeatsJoined);
+  if(cast.ugbeatsTest)canvas.dataset.ugbeats=djVisible?"glb":"loading";
   roofPanel.visible=cast.solarStage==='done';
   hutGlass.material=hutWindow.material=cast.orangeHouse==='lit'?warmGlass:paint(0x607277);
   for(const {o,mesh} of shopWindows)mesh.material=hasPower(cast.grid,-1,o.bx)?warmGlass:m(0x516b76);
@@ -693,6 +701,8 @@ export function world(canvas){
   board.rotation.set(0,stance.yaw,stance.pitch,'YZX');
   pickup.visible=cast.skate.fuse;pickup.position.set(lane.fuseX,lane.fuseY+.13*Math.sin(t*3),lane.z);pickup.rotation.y=t*2.1;
   updateBamboo({...cast.bamboo,switchOn:cast.bamboo.switchOn&&!cast.wire.cut},cast.bambooHint,target,w,t,cast.guide,cast.wire);
+  const npcReady=kawakichi(cast.kawakichi,p,dt,cast.kawakichiPaused,cast.kawakichiJoined);
+  if(cast.kawakichiTest&&npcReady)canvas.dataset.kawakichi="glb";
   poseResidents(residents,cast.residents.filter(a=>a.kind!=='visitor'));
   visitors(cast.residents.filter(a=>a.kind==='visitor'),camera.position);
   if(bakeryDoor)bakeryDoor.position.z=BAKERY.bz+(bakeryDoorOpen(cast.residents)?1.40:0);

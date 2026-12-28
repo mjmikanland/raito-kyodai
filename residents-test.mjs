@@ -48,8 +48,8 @@ globalThis.Image=class{};
 globalThis.matchMedia=()=>({matches:false});
 const oldBamboo=process.env.SAVED_BAMBOO==='1';
 let saved;const otherSave=new Map();globalThis.localStorage={
- getItem(key){if(key!=='mikan-power-patrol-v2')return otherSave.get(key)??null;return saved?JSON.stringify(saved):oldBamboo?'{"restored":[5,1]}':null;},
- setItem(key,v){if(key==='mikan-power-patrol-v2')saved=JSON.parse(v);else otherSave.set(key,v);}
+ getItem(key){if(key!=='mikan-power-patrol-release-v1')return otherSave.get(key)??null;return saved?JSON.stringify(saved):oldBamboo?'{"restored":[5,1]}':null;},
+ setItem(key,v){if(key==='mikan-power-patrol-release-v1')saved=JSON.parse(v);else otherSave.set(key,v);}
 };
 const testLedger=()=>JSON.parse(otherSave.get('mikan-patrol-kakukaku-claw-v1')||'null');
 const testCoins=()=>((testLedger()?.coins.bronze??1)-(testLedger()?.collected.length??0));

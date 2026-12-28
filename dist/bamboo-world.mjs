@@ -1,3 +1,4 @@
+import {homeArrowLift} from './patrol-guide.mjs?v=138';
 import {BROKEN_WIRE,FALLEN_INDEX,WIRE_TIP,sparkFan,ROPE_PICKUP,CLIMB_POLE,liftedWire} from './wire-emergency.mjs?v=44';
 import * as T from './vendor/three.module.min.js';
 import {BAMBOO,STALKS,WIRE_OFFSETS,wireRun,wireY} from './bamboo.mjs?v=23';
@@ -110,7 +111,7 @@ export function bambooWorld(scene,box,mesh,C,S){
   }
   const p=guide?.stop??(hint==='saw'?saw:hint===restore.id?restore:STALKS.find(b=>b.id===hint)??(goal===5&&!bamboo.restored?entry:null));
   pointer.visible=!!guide;
-  if(guide)pointer.position.set(guide.x,guide.y??3.05,guide.z);
+  if(guide)pointer.position.set(guide.x,(guide.y??3.05)+homeArrowLift(guide,t),guide.z);
   cue.visible=!!p;if(p){cue.position.set(p.x,.085,p.z);cue.scale.setScalar(1+.15*Math.sin(t*5));}
  };
 }

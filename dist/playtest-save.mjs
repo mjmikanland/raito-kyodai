@@ -1,6 +1,7 @@
 // The test session is per tab. Neither parent nor embedded arcade ever accesses
 // the real save keys while the fresh-start link is open.
-export const PATROL_SAVE_KEY='mikan-power-patrol-v2';
+// Public launch uses a new save slot; the original mission history stays intact.
+export const PATROL_SAVE_KEY='mikan-power-patrol-release-v1';
 const TEST_PREFIX='mikan-patrol:playtest:';
 export const isPlaytest=(search='')=>new URLSearchParams(search).get('playtest')==='1';
 export const storageKey=(key,test)=>test?TEST_PREFIX+key:key;

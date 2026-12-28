@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {SPOTS,LAB_POWER_BOX,canStand,ROADS_X,ROADS_Z} from './dist/town-data.mjs';
+import {HOME} from './dist/home-state.mjs';
+const a=SPOTS[0],p=LAB_POWER_BOX;
+assert(p.z-1.64>a.bz+a.d/2);
+assert(p.z+1.64<HOME.bz-HOME.d/2);
+assert(Math.abs(p.x-a.bx)<a.w/2&&Math.abs(p.x-HOME.bx)<HOME.w/2);
+assert(ROADS_X.every(x=>Math.abs(p.x-x)>4.9+1.64));
+assert(ROADS_Z.every(z=>Math.abs(p.z-z)>4.9+1.64));
+assert(canStand(p.x,p.z,1.64));assert.deepEqual([a.x,a.z],[-4,14]);
+console.log('Lab box, ring and beam move to grass; unchanged story/entry coordinates.');

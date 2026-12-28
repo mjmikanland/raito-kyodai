@@ -1,10 +1,11 @@
 import {cue} from './patrol-audio.mjs?v=113';
 import {bindInlineHint} from './next-step.mjs';
 import {stickVector} from './stick.mjs';
-import {BOSS,STAFF,canTakeCaveBulb,canInstallCaveBulb,takeCaveBulb,installCaveBulb,CAGE_DOOR,nearMikanCage,canFreeMikan,freeMikan,canTakePlasma,canPlacePlasma,takePlasma,placePlasma,UFO_HOME,isPractice,canBoardUfo,boardUfo,freshWorld,stepWorld,levelAction,distance,fireState,resolveLine,retreatLine,canEnterStage3,freshRematch,isCombat,REMATCH_HITS} from './underworld.mjs?v=122';
-import {underworldView} from './underworld-view.mjs?v=122';
+import {BOSS,STAFF,canTakeCaveBulb,canInstallCaveBulb,takeCaveBulb,installCaveBulb,CAGE_DOOR,nearMikanCage,canFreeMikan,freeMikan,canTakePlasma,canPlacePlasma,takePlasma,placePlasma,UFO_HOME,isPractice,nearHomeUfo,canBoardUfo,boardUfo,freshWorld,stepWorld,levelAction,distance,fireState,resolveLine,retreatLine,canEnterStage3,freshRematch,isCombat,REMATCH_HITS} from './underworld.mjs?v=125';
+import {underworldView} from './underworld-view.mjs?v=125';
 import {LED,CAVE_BULB,CAVE_SOCKET,PLASMA,PLASMA_CORNER,PLASMA_MAX} from './stage-light-props.mjs?v=122';
 
+import {jumpActive,requestPracticeJump,practiceGuide,practiceViewYaw,STEP_COUNT,TURN,LIGHT_TOTAL,lightsRemaining} from './stage3-route.mjs?v=125';
 const cageApproach={x:CAGE_DOOR.x,z:CAGE_DOOR.z+1.35};
 const keyMap={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 export function defeatBeat(ms,reduced){
@@ -20,6 +21,8 @@ export function bindUnderworld(dialog,lab,onVictory=()=>{}){
  const canUseBulb=()=>canTakeCaveBulb(s)||canInstallCaveBulb(s);
  const draw=underworldView(board),pad=$('underworldStick'),knob=pad.querySelector('i'),keys=new Set();
  const cageCaption=$('mikanCageCaption'),cageButton=$('freeMikanCage'),labButton=$('stage3Arcade'),boardButton=$('boardHomeUfo'),returnArt=$('ufoReturnScene');
+ const jumpButton=$('stage3Jump'),stageMap=$('stage3RouteMap'),mapDot=$('stage3MapDot');
+ const lockNote=$('stage3UfoLock'),lightDots=[...stageMap.querySelectorAll('.stage3-light-mark')];
  const victory=$('bossVictory'),victoryTitle=$('bossVictoryTitle');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let s,frame=0,prev=0,a=0,axis={x:0,y:0},sid=null,drag=null,noteUntil=0,lastMode='',defeatSince=0,depart=0,returning=false;
@@ -31,7 +34,7 @@ export function bindUnderworld(dialog,lab,onVictory=()=>{}){
   if(s.mode==='rematch')return '依頼を やりとげた力で、炎は へっちゃら！ 魔王に近づいて、光のつえを 10回 とどけよう。';
   if(s.mode==='battle')return '赤い床から横へ逃げて炎をよけよう。近づいたら「ひかりのつえ」で反撃！';
   if(s.mode==='defeat')return s.friend?'みかんバリアで たすかったよ。':'地下の いりぐちから、みかんを なかまに しよう。';
-  if(isPractice(s))return canBoardUfo(s)?'「UFOに のる」を押すと、地上に帰れるよ。':'矢印をたどって、広場の奥のUFOへ。ミニゲームや修行の光は、遊びたいときだけでいいよ。';
+  if(isPractice(s))return canBoardUfo(s)?'「UFOに のる」で 地上へ かえろう。':nearHomeUfo(s)?'修行の光が あと '+lightsRemaining(s)+'こ。地図の 光を さがそう。':practiceGuide(s).label==='修行の光'?'地図の 光に ちかづいて、修行の光を あつめよう。3つ そろうと UFOに のれるよ。':practiceGuide(s).point===TURN?'かどを まがって、修行の光を さがそう。':'階段の そばで「ジャンプ」。光を あつめて、UFOを めざそう。';
   if(s.bulb==='floor')return 'ふたりの あたまの ライトを たよりに、床の でんきゅうを ひろおう。';
   if(s.bulb==='held')return '矢印の さきの ソケットに、ひろった でんきゅうを さそう。';
   if(!s.staff)return '黄色い光をたどって「ひかりのつえ」を拾おう。';
@@ -71,14 +74,20 @@ export function bindUnderworld(dialog,lab,onVictory=()=>{}){
   }
   dialog.dataset.mikanCage=practice||s.powered?'none':s.friend?'open':s.plasma==='placed'?'unlocked':'locked';
   ledButton.hidden=!nearLed();
+  jumpButton.hidden=!jumpActive(s);stageMap.toggleAttribute('hidden',!jumpActive(s));
+  jumpButton.classList.toggle('airborne',!s.grounded);
+  if(jumpActive(s)){mapDot.setAttribute('cx',s.p.x);mapDot.setAttribute('cy',s.p.z);lightDots.forEach((dot,i)=>dot.classList.toggle('collected',s.train.has(i)));}
+  lockNote.hidden=!nearHomeUfo(s)||canBoardUfo(s);
+  if(!lockNote.hidden)write(lockNote,'UFOに のるには 修行の光が あと '+lightsRemaining(s)+'こ');
   boardButton.hidden=!canBoardUfo(s);$('caveExit').hidden=practice||won;
   const covered=won||s.mode==='defeat'||s.mode==='boarding';
   $('caveNextStep').hidden=covered;$('underworldViewReset').hidden=covered;
   write($('caveHP'),'♥'.repeat(s.hp)+'♡'.repeat(3-s.hp));
-  write($('caveParts'),practice?'修行の光 '+s.train.size+' / 3':s.powered?'光のつえ '+s.hits+' / '+REMATCH_HITS:combat?'鬼まいしー　◆◆◆':s.mode==='defeat'?'魔王の間':'地下を たんけん');
+  write($('caveParts'),practice?'修行の光 '+s.train.size+' / '+LIGHT_TOTAL:s.powered?'光のつえ '+s.hits+' / '+REMATCH_HITS:combat?'鬼まいしー　◆◆◆':s.mode==='defeat'?'魔王の間':'地下を たんけん');
   $('cavePulse').hidden=practice||won||bulbPending||taking||placing||rescuing;$('cavePulse').disabled=!s.staff||s.mode==='defeat';pad.hidden=['defeat','boarding','victory'].includes(s.mode);
   write($('cavePulse'),s.powered?'強くなった 光のつえ':'ひかりのつえ');
-  const [goal,name]=practice?[UFO_HOME,'地上へ帰る UFO']:s.bulb==='floor'?[CAVE_BULB,'でんきゅう']:s.bulb==='held'?[CAVE_SOCKET,'ソケット']:!s.staff?[STAFF,'ひかりのつえ']:s.friend?[BOSS,'魔王の間']:s.plasma==='stand'?[PLASMA,'プラズマベル']:s.plasma==='carry'?[PLASMA_CORNER,'部屋の すみの 台']:[cageApproach,'ぷるぷるみかんの おり'];
+  const route=practice?practiceGuide(s):null;
+  const [goal,name]=practice?[route.point,route.label]:s.bulb==='floor'?[CAVE_BULB,'でんきゅう']:s.bulb==='held'?[CAVE_SOCKET,'ソケット']:!s.staff?[STAFF,'ひかりのつえ']:s.friend?[BOSS,'魔王の間']:s.plasma==='stand'?[PLASMA,'プラズマベル']:s.plasma==='carry'?[PLASMA_CORNER,'部屋の すみの 台']:[cageApproach,'ぷるぷるみかんの おり'];
   const marker=$('underworldWay');
   if(goal&&!canUseBulb()&&!taking&&!placing&&!rescuing&&!won&&!combat&&s.mode!=='defeat'&&!canBoardUfo(s)&&s.mode!=='boarding'){
    const yaw=Math.atan2(goal.x-s.p.x,s.p.z-goal.z)-a;
@@ -129,7 +138,7 @@ export function bindUnderworld(dialog,lab,onVictory=()=>{}){
   const dt=prev?Math.max(0,Math.min(.045,(now-prev)/1000)):0;prev=now;
   if(lab.active||returning){frame=requestAnimationFrame(tick);return;}
   const x=axis.x+Number(keys.has('right'))-Number(keys.has('left')),f=axis.y+Number(keys.has('up'))-Number(keys.has('down'));
-  const wasFire=fireState(s),before={hp:s.hp,staff:s.staff,friend:s.friend,wave:s.wave,shield:s.shieldWave,train:s.train.size};
+  const wasFire=fireState(s),before={hp:s.hp,staff:s.staff,friend:s.friend,wave:s.wave,shield:s.shieldWave,train:s.train.size,stairs:s.stairReached};
   const line=stepWorld(s,dt,x*Math.cos(a)+f*Math.sin(a),x*Math.sin(a)-f*Math.cos(a));
   const fire=fireState(s);
   if(s.wave!==before.wave)cue('boss_fire_warn');
@@ -137,7 +146,8 @@ export function bindUnderworld(dialog,lab,onVictory=()=>{}){
   if(s.shieldWave!==before.shield&&s.shield>0)cue(s.powered?'barrier_hit':'mikan_barrier');
   if(s.hp>before.hp)cue('heal_jelly');else if(s.hp<before.hp)cue('barrier_hit',{volume:.55});
   if(s.staff&&!before.staff)cue('pickup');
-  if(s.train.size>before.train)cue(s.train.size===3?'task_clear':'pickup');
+  if(s.stairReached>before.stairs&&s.stairReached===STEP_COUNT){cue('task_clear');say(lightsRemaining(s)?'階段を のぼれた！ のこりの 光を さがそう。':'階段を のぼれた！ すぐ先の UFOへ。',2100);}
+  if(s.train.size>before.train)cue(s.train.size===LIGHT_TOTAL?'task_clear':'pickup');
   if(s.mode!=='defeat'&&s.mode!=='victory')say(line,3100);else write(note,'');
   if(now>noteUntil&&note.textContent)write(note,'');
   const showCage=nearMikanCage(s)&&!$('caveNextStep').open;
@@ -156,14 +166,14 @@ export function bindUnderworld(dialog,lab,onVictory=()=>{}){
   }:null,(hit,kind='plasma')=>{propHit={hit,kind};});sync(now);frame=requestAnimationFrame(tick);
  }
  function run(practice=false,rematch=false,nearCage=false){
-  cancelAnimationFrame(frame);prev=0;lastMode='';a=0;resetControls();returning=false;returnArt.hidden=true;victory.hidden=true;s=rematch?freshRematch():freshWorld(practice);
+  cancelAnimationFrame(frame);prev=0;lastMode='';a=0;resetControls();returning=false;returnArt.hidden=true;victory.hidden=true;s=rematch?freshRematch():freshWorld(practice);if(practice)a=practiceViewYaw(s.p);
   if(nearCage){s.staff=true;s.bulb='installed';}
   if(nearCage==='plasma'){s.p={x:PLASMA.x,z:PLASMA.z+2};s.buddy={x:s.p.x+1.6,z:s.p.z+.8};}
   else if(nearCage){s.staff=true;s.p={x:CAGE_DOOR.x,z:CAGE_DOOR.z+1.7};s.buddy={x:s.p.x-1.8,z:s.p.z+.8};}
   intro.hidden=true;inside.hidden=false;dialog.classList.add('underworld-full');
-  write(title,rematch?'魔王に 再挑戦！':practice?'ステージ3：修行の広場':'ステージ2：地下の世界');
-  say(rematch?'依頼を やりとげた力が みなぎる！ 光のつえが 強くなった！':practice?'広場の奥のUFOに のって、地上へ帰ろう！':nearCage?'プラズマベルで おりの かぎを あけよう。':'くらいね…。あたまの ライトで 床の でんきゅうを さがそう。',5200);
-  sync();(rematch?$('cavePulse'):practice?labButton:$('caveExit')).focus({preventScroll:true});frame=requestAnimationFrame(tick);
+  write(title,rematch?'魔王に 再挑戦！':practice?'ステージ3：L字のダンジョン':'ステージ2：地下の世界');
+  say(rematch?'依頼を やりとげた力が みなぎる！ 光のつえが 強くなった！':practice?'修行の光を 3つ あつめよう。かどを まがった先は ジャンプ！':nearCage?'プラズマベルで おりの かぎを あけよう。':'くらいね…。あたまの ライトで 床の でんきゅうを さがそう。',5200);
+  sync();(rematch?$('cavePulse'):practice?board:$('caveExit')).focus({preventScroll:true});frame=requestAnimationFrame(tick);
  }
  function rescue(){const line=freeMikan(s);if(!line)return;cageCaption.hidden=true;say(line,4500);cue('door_open');cue('friend_join',{maxDelay:1000});sync();board.focus({preventScroll:true});}
  cageButton.onclick=rescue;
@@ -194,7 +204,11 @@ export function bindUnderworld(dialog,lab,onVictory=()=>{}){
    if(px>=x&&px<=x+w&&py>=y&&py<=y+h)(propHit.kind==='bulb'?useBulb:usePlasma)();
   }
  });
- dialog.addEventListener('keydown',e=>{if(inside.hidden)return;const k=keyMap[e.code];if(k){e.preventDefault();keys.add(k);}else if(e.code==='KeyE'&&!e.repeat&&canUseBulb()){e.preventDefault();useBulb();}else if(e.code==='KeyE'&&!e.repeat&&canFreeMikan(s)){e.preventDefault();rescue();}else if(e.code==='KeyE'&&!e.repeat&&(canTakePlasma(s)||canPlacePlasma(s))){e.preventDefault();usePlasma();}else if(e.code==='KeyE'&&!e.repeat&&nearLed()){e.preventDefault();openLed();}else if(e.code==='KeyX'&&!e.repeat){e.preventDefault();pulse();}else if(e.code==='KeyV')a=0;});
+ function doJump(){if(!lab.active&&requestPracticeJump(s))cue('pickup',{volume:.45});}
+ jumpButton.onclick=()=>{doJump();board.focus({preventScroll:true});};
+ dialog.addEventListener('keydown',e=>{if(inside.hidden)return;
+ if(e.code==='Space'&&jumpActive(s)&&!e.target.closest('button,summary')){e.preventDefault();if(!e.repeat)doJump();return;}
+ if(e.code==='KeyE'&&!e.repeat&&canBoardUfo(s)){e.preventDefault();acceptReturn();return;}const k=keyMap[e.code];if(k){e.preventDefault();keys.add(k);}else if(e.code==='KeyE'&&!e.repeat&&canUseBulb()){e.preventDefault();useBulb();}else if(e.code==='KeyE'&&!e.repeat&&canFreeMikan(s)){e.preventDefault();rescue();}else if(e.code==='KeyE'&&!e.repeat&&(canTakePlasma(s)||canPlacePlasma(s))){e.preventDefault();usePlasma();}else if(e.code==='KeyE'&&!e.repeat&&nearLed()){e.preventDefault();openLed();}else if(e.code==='KeyX'&&!e.repeat){e.preventDefault();pulse();}else if(e.code==='KeyV')a=isPractice(s)?practiceViewYaw(s.p):0;});
  dialog.addEventListener('keyup',e=>keys.delete(keyMap[e.code]));
  window.addEventListener('blur',resetControls);document.addEventListener('visibilitychange',resetControls);
  $('defeatSkip').onclick=resolveDefeat;start.onclick=()=>run();$('cavePulse').onclick=pulse;$('startStage3').onclick=()=>{if(canEnterStage3(s))run(true);};
@@ -217,7 +231,7 @@ export function bindUnderworld(dialog,lab,onVictory=()=>{}){
  boardButton.onclick=acceptReturn;
  $('bossVictoryClose').onclick=()=>dialog.close('boss-victory');
  dialog.addEventListener('cancel',e=>{if(s?.mode==='victory'){e.preventDefault();if(!victory.hidden)dialog.close('boss-victory');}else if(isPractice(s)||s?.mode==='defeat')e.preventDefault();});
- $('underworldViewReset').onclick=()=>{a=0;};
+ $('underworldViewReset').onclick=()=>{a=isPractice(s)?practiceViewYaw(s.p):0;board.focus({preventScroll:true});};
  $('caveExit').onclick=()=>dialog.close();
  $('underworldEnd').onclick=()=>run();
  dialog.addEventListener('close',()=>{cancelAnimationFrame(frame);clearTimeout(depart);returning=false;returnArt.hidden=true;victory.hidden=true;resetControls();dialog.classList.remove('underworld-full','underworld-fire');});

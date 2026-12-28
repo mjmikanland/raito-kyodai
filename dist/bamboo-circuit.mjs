@@ -19,10 +19,11 @@ export function bindBambooCircuit(root,{ping,onDone,calm=false}){
  let game,flowTimer;
  function render(){
   board.dataset.phase=game.phase;
+  root.dataset.bambooStep=game.phase==='lit'?'done':game.phase==='flow'?'flow':game.tiles.every(Boolean)?'power':'rotate';
   board.dataset.testing=String(game.gap>=0);
   board.style.setProperty('--path-end',game.gap>=0?String((game.gap+1)/6):'1');
   Array.from(rail.children).forEach((b,i)=>{
-   b.dataset.aligned=String(game.tiles[i]);b.dataset.gap=String(game.gap===i);b.disabled=game.phase!=='setup';
+   b.dataset.aligned=String(game.tiles[i]);b.dataset.gap=String(game.gap===i);b.dataset.nextTile=String(game.phase==='setup'&&!game.tiles[i]);b.disabled=game.phase!=='setup';
    b.setAttribute('aria-label','竹 '+(i+1)+'：'+(game.tiles[i]?'よこ':'たて')+'。回す');
   });
   lamp.setAttribute('aria-label',game.phase==='lit'?'ランプがついた':'ランプは消えている');
@@ -46,7 +47,7 @@ export function bindBambooCircuit(root,{ping,onDone,calm=false}){
   if(state!=='flow')return;
   note.textContent='光が竹の中を 流れていくよ。';ping('bamboo_circuit');render();
   flowTimer=setTimeout(()=>{
-   game.phase='lit';note.textContent='ピカッ！ 竹のランプがついた！';render();ping('bulb_on');next.focus({preventScroll:true});
+   game.phase='lit';note.textContent='ピカッ！ 竹のランプがついた！ 下の「研究所に もどる」をおそう。';render();ping('bulb_on');next.focus({preventScroll:true});
   },calm?450:1400);
  };
  again.onclick=()=>{reset();rail.children[0].focus({preventScroll:true});};

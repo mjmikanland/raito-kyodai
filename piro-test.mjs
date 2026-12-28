@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {GLTFLoader} from './dist/vendor/jsm/loaders/GLTFLoader.js';
+import {AnimationMixer,Box3} from './dist/vendor/three.module.min.js';
+import {PIRO,PIRO_START,PIRO_TRIP,PIRO_ARRIVAL,piroPose} from './dist/piro-route.mjs';
+import {canStand,SCENERY,sceneryStyle} from './dist/town-data.mjs';
+import {wireDangerAt} from './dist/wire-emergency.mjs';
+import {LIVE_STAGE,LIVE_GENERATOR} from './dist/live-generator.mjs';
+import {UGBEATS} from './dist/ugbeats.mjs';
+const near=(a,b,d=1e-7)=>Math.hypot(a.x-b.x,a.z-b.z)<=d;
+assert(near(piroPose(0),PIRO_START));
+assert(!piroPose(PIRO.delay-.01).walking);
+assert(piroPose(PIRO.delay+.01).walking);
+assert(near(piroPose(PIRO_TRIP+.01),PIRO_ARRIVAL));
+assert(near(piroPose(9000),PIRO_ARRIVAL)&&!piroPose(9000).walking);
+assert(near(PIRO_ARRIVAL,LIVE_STAGE,6)&&!near(PIRO_ARRIVAL,UGBEATS,2));
+assert(PIRO_ARRIVAL.z>LIVE_STAGE.z+LIVE_STAGE.d/2&&UGBEATS.z>LIVE_STAGE.z+LIVE_STAGE.d/2);
+assert(canStand(-44,21,1)&&!SCENERY.some(p=>p[0]===-44&&p[1]===21));
+assert.equal(sceneryStyle(SCENERY.find(p=>p[0]===24)),2);
+assert(piroPose(PIRO_TRIP+1).yaw===Math.PI);
+for(let t=0;t<PIRO_TRIP+.8;t+=.02){
+ const p=piroPose(t),q=piroPose(t+.02);
+ assert(canStand(p.x,p.z,.8)&&!wireDangerAt(p.x,p.z,.8)&&!near(p,LIVE_GENERATOR,2),JSON.stringify(p));
+ assert(near(p,q,PIRO.speed*.02+1e-7));
+ if(p.walking&&q.walking)assert((q.x-p.x)*Math.sin(p.yaw)+(q.z-p.z)*Math.cos(p.yaw)>=.031,t);
+}
+const bytes=fs.readFileSync('./dist/characters/piro.glb');
+const {scene,animations}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+assert(scene.getObjectByName('Piro_cropped_hair_to_nape')?.isMesh);
+const clip=animations.find(a=>a.name==='Walk');assert(clip?.duration>1);
+const left=scene.getObjectByName('Piro_hip_-1'),right=scene.getObjectByName('Piro_hip_1');
+assert(left&&right,JSON.stringify(clip.tracks.map(x=>x.name)));
+const box=new Box3().setFromObject(scene);assert(box.min.y>=-.01&&box.max.y>1.8);
+const mixer=new AnimationMixer(scene);mixer.clipAction(clip).play();mixer.setTime(.3);assert(left.rotation.x*right.rotation.x<-.07);
+mixer.setTime(.9);assert(left.rotation.x>.25&&right.rotation.x<-.25);
+mixer.setTime(0);assert(Math.abs(left.rotation.x)<.02&&Math.abs(right.rotation.x)<.02);
+const im=fs.readFileSync('./dist/characters/piro-walk.webp');assert.equal(im.toString('ascii',8,12),'WEBP');
+console.log('Piro: start, clear route, generator and DJ clearance, stage arrival, idle; real GLB and alternating walk verified.');

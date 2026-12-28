@@ -56,3 +56,17 @@
 @media(prefers-reduced-motion:reduce){.meal-sip,.meal-pour,.meal-slurp,.meal-steam{animation:none!important}.meal-pour{display:none}[data-meal=soup] .meal-sip{transform:translateY(-25px)}}
 
 #homeMealWords{word-break:keep-all;overflow-wrap:anywhere}
+
+#homeOnigiri:not([hidden]){display:grid;grid-template-columns:minmax(64px,82px) 1fr;align-items:center;gap:4px 12px;margin:10px 0 6px;padding:10px;text-align:left;border:1px solid #a67d57;border-radius:14px;background:#fff1d7}
+#homeOnigiri h3{margin:0;grid-column:2;font-size:1.05rem;color:#81483a}
+#homeOnigiri svg{width:100%;grid-row:1/4}
+#onigiriHint{margin:0;grid-column:2;font-size:.9rem;line-height:1.45}
+#onigiriCook{grid-column:2;justify-self:start;padding:5px 10px;min-height:44px;--face:#b9ceac;--light:#e7eed0;--drop:#75906c}
+.rice-steam,.meal-onigiri{display:none}
+[data-cooking=true] .rice-light{fill:#e18436}
+[data-cooking=true] .rice-steam{display:inline;animation:home-steam 1.1s ease-in-out infinite}
+[data-meal=onigiri] .meal-onigiri{display:inline}
+[data-meal=onigiri] .rice-bite{animation:onigiri-bite 2.8s .25s ease both}
+[data-meal=onigiri] .rice-bite.other{animation-delay:.52s}
+@keyframes onigiri-bite{0%,100%{transform:translateY(0)}35%,64%{transform:translateY(-32px) rotate(-9deg)}}
+@media(prefers-reduced-motion:reduce){[data-meal=onigiri] .rice-bite,[data-cooking=true] .rice-steam{animation:none}}

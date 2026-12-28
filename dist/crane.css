@@ -3,3 +3,29 @@
 #craneRoom .dialogbar h2{word-break:keep-all}
 #craneHost iframe{display:block;border:0;border-radius:12px;width:100%;height:min(84dvh,687px);background:#092c37}
 #mapArcade{min-height:42px;margin-top:5px;padding:4px 9px}
+#craneRoom .dialogbar{flex-wrap:wrap;gap:4px}
+#craneRoom .dialogbar h2{font-size:clamp(16px,4.2vw,22px)}
+#craneHost iframe{height:min(76dvh,652px)}
+.arcadeRoom3D{position:relative;overflow:hidden;border-radius:14px;border:1px solid #e8bc88;background:#fff0d6;color:#264349}
+.arcadeRoomStage{height:clamp(240px,57dvh,495px);display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#fffbef,#ffe0ae)}
+.arcadeRoomStage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.arcadeRoomStage canvas:active{cursor:grabbing}
+.arcadeRoomFallback{margin:14px;text-align:center;font-weight:700}
+.arcadeRoomPanel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#fff5e2;border-top:1px solid #eac496}
+.arcadeRoomCopy{display:flex;flex-flow:column;gap:4px}
+.arcadeRoomCopy strong{font-size:clamp(16px,4vw,21px)}
+.arcadeRoomCopy span{font-size:12px}
+.arcadeRoomActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#craneHost :is(.arcadeRoomReset,.arcadeRoomPlay,.arcadeRoomBack){min-height:44px;border-radius:11px;padding:7px 11px;font:inherit;font-weight:750;box-shadow:none}
+#craneHost .arcadeRoomPlay{background:#176c61;color:#fff;border:1px solid #105247}
+#craneHost :is(.arcadeRoomReset,.arcadeRoomBack){background:#fff5e2;color:#22474b;border:1px solid #c6a079}
+#craneHost .arcadeRoomBack{margin:0 0 5px}
+@media(max-width:510px){
+ .arcadeRoomStage{height:clamp(225px,54dvh,410px)}
+ .arcadeRoomPanel{align-items:stretch;flex-direction:column;gap:7px;padding:8px}
+ .arcadeRoomActions>.arcadeRoomPlay{flex:1}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .arcadeRoomStage{height:49dvh;min-height:130px}
+  #craneHost iframe{height:68dvh}
+}

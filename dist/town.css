@@ -189,6 +189,23 @@ dialog::backdrop{background:#49362783}
 #labWallSwitch[aria-pressed=true]{--light:#fcf1c8;--face:#bbd29c;box-shadow:inset 0 0 0 4px #fff2c0,0 3px #80926b}
 #labDoor{top:42%;left:65%;min-height:41px;padding:5px 7px;font-size:clamp(11px,2.75vw,15px);--light:#e1c596;--face:#c5a67c;color:#493626;opacity:.85}
 #labDoor[aria-disabled=false]{--light:#f7edc8;--face:#c8d9a6;opacity:1}
+/* A slow, readable cue follows only the next action in the initial lab.
+   No position/opacity changes, so the label and tap target stay stable. */
+#labIntro[open][data-room=dark] #labWallSwitch[aria-pressed=false]:not([hidden]),
+#labIntro[open][data-room=lit] #labWallSwitch[aria-pressed=true]:not([hidden]) ~ #labDoor[aria-disabled=false]{
+ animation:labNextActionGlow 1.65s ease-in-out infinite;
+}
+@keyframes labNextActionGlow{
+ 0%,100%{filter:brightness(1) drop-shadow(0 0 3px #ffde82aa)}
+ 50%{filter:brightness(1.18) drop-shadow(0 0 14px #ffda58)}
+}
+@media(prefers-reduced-motion:reduce){
+ #labIntro[open][data-room=dark] #labWallSwitch[aria-pressed=false]:not([hidden]),
+ #labIntro[open][data-room=lit] #labWallSwitch[aria-pressed=true]:not([hidden]) ~ #labDoor[aria-disabled=false]{
+  animation:none;filter:drop-shadow(0 0 8px #ffda58);outline:3px solid #e6ac3b;outline-offset:3px;
+ }
+}
+
 .room-controls{width:min(100%,960px);display:flex;align-items:center;gap:10px}
 #roomStick{flex:0 0 clamp(64px,21vw,93px);aspect-ratio:1;touch-action:none;user-select:none;cursor:grab}
 #roomStick.engaged{cursor:grabbing}#roomStick.engaged .stick-knob{transition:none}
@@ -226,9 +243,17 @@ dialog::backdrop{background:#49362783}
 .resident-actions{display:flex;flex-wrap:wrap;gap:9px}
 .resident-actions button,#closeLeader,.leader-grid button{min-height:44px;padding:5px 11px}
 #talkAccept,.leader-grid button[aria-pressed=true]{--face:#b8ce9f;--light:#f0efd0;--drop:#789468}
-.leader-grid{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
-.leader-grid button{padding:5px 3px;font-size:clamp(13px,3.7vw,16px)}
-#leaderPick{width:min(92vw,410px)}
+.leader-grid{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);margin:10px 0}
+.leader-grid button{padding:7px 12px;min-height:44px;text-align:center;font-size:clamp(15px,4.4vw,19px)}
+.leader-grid button:disabled{opacity:.55}
+.leader-row{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:7px;align-items:stretch}
+.leader-row button[data-member]{text-align:left;padding-left:12px;overflow-wrap:anywhere}
+.leader-row button[data-leader]{font-size:clamp(12px,3.4vw,15px);padding:5px 2px}
+.leader-member-actions{display:grid;gap:8px;margin:12px 0}
+#memberActions h3,#memberConfirm h3{font-size:clamp(19px,4.4vw,24px)}
+#leaderList[hidden],#memberActions[hidden],#memberConfirm[hidden]{display:none}
+#memberYes{--face:#e6c3ac;--light:#fff0d7;--drop:#9f7362}
+#leaderPick{width:min(92vw,410px);max-height:calc(100dvh - 24px);overflow-y:auto}
 #leaderNote{margin:9px 0 13px;font-size:14px}
 
 #dismissMikan{--face:#eac4a9;--light:#fff1d8;--drop:#ae7967}
@@ -375,3 +400,45 @@ button.bamboo-tile{position:relative;appearance:none;display:grid;place-items:ce
 .save-tab-note p{margin:0}
 .save-tab-note button{margin:5px auto 0;min-height:37px}
 #saveRuntimeError{position:absolute;z-index:8;left:50%;top:36%;width:max-content;transform:translateX(-50%);pointer-events:none}
+
+/* Always-visible gentle help cue; a stronger, slow gold guide until reunion.
+   Keep lettering, touch targets and arrow rotation steady. */
+.tools .next-step,.inline-next summary{animation:nextHelpGlow 2s ease-in-out infinite}
+@keyframes nextHelpGlow{
+ 0%,100%{box-shadow:2px 3px #57755265,0 0 0 1px #94bb7b66}
+ 50%{box-shadow:2px 3px #57755265,0 0 0 3px #a8d472aa,0 0 10px #e5f5a9;filter:brightness(1.12)}
+}
+#game[data-reunion-guide=true] #target{
+ color:#753a22;border-radius:7px;padding:2px 4px;margin-inline:-4px;
+ animation:reunionGuideGlow 1.7s ease-in-out infinite
+}
+@keyframes reunionGuideGlow{
+ 0%,100%{background:#ffebaa;box-shadow:0 0 0 1px #e5b34f55}
+ 50%{background:#ffd467;box-shadow:0 0 0 3px #d88d3577,0 0 8px #ffda69; color:#652f16}
+}
+#game[data-reunion-guide=true] #bambooDirection:not([hidden]){animation:homeArrowGlow 1.7s ease-in-out infinite}
+@keyframes homeArrowGlow{
+ 0%,100%{filter:brightness(1);box-shadow:1px 2px #9c6d409c,0 0 0 1px #d7914a55}
+ 50%{filter:brightness(1.22) saturate(1.25);box-shadow:1px 2px #9c6d409c,0 0 0 3px #d88d35aa,0 0 12px #ffdb62}
+}
+@media(prefers-reduced-motion:reduce){
+ .tools .next-step,.inline-next summary,#game[data-reunion-guide=true] #target,#game[data-reunion-guide=true] #bambooDirection:not([hidden]){animation:none;outline:2px solid #cb9236;outline-offset:2px}
+ #game[data-reunion-guide=true] #target{background:#ffdf83}
+}
+
+/* Keep the introductory instruction as a natural two-line message. */
+#roomMessage{white-space:pre-line}
+#labIntro[data-room=dark] #roomMessage{font-size:clamp(12px,3.4vw,18px)}
+
+#mapLegend{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;margin:7px 0 4px;font-size:14px;line-height:1.4;color:#423a31;font-weight:bold}#mapLegend span{display:inline-flex;align-items:center;gap:5px}#mapLegend b{display:inline-grid;place-items:center;width:23px;height:23px;border:2px solid #fff7e8;border-radius:50%;box-shadow:0 0 0 1px #5d5143;font-size:14px;line-height:1}.mapHereKey{background:#186bb4;color:#fffdf2}.mapGoalKey{background:#ffbf3f;color:#713710}
+
+/* Highlight just the active hint and enabled next button; no hard flashes. */
+#game[data-bulb-guide=true] #target{color:#753a22;border-radius:7px;padding:2px 4px;margin-inline:-4px;animation:reunionGuideGlow 1.7s ease-in-out infinite}
+#game[data-bulb-guide=true] #bambooDirection:not([hidden]){animation:homeArrowGlow 1.7s ease-in-out infinite}
+#interact[data-bulb-ready=true]:not(:disabled),
+#bambooCircuit[data-bamboo-step=power] #bambooPower,
+#bambooCircuit[data-bamboo-step=done] #bambooNext{animation:missionActionGlow 1.65s ease-in-out infinite}
+#bambooCircuit[data-bamboo-step=rotate] .bamboo-tile[data-next-tile=true]{animation:missionTileGlow 1.75s ease-in-out infinite}
+@keyframes missionActionGlow{0%,100%{outline:2px solid #edaa40;outline-offset:2px;filter:brightness(1)}50%{outline:4px solid #ffd76a;outline-offset:3px;filter:brightness(1.22);box-shadow:0 0 12px #ffdb65aa}}
+@keyframes missionTileGlow{0%,100%{border-color:#bd8a3e;box-shadow:inset 0 0 0 1px #e3b34b77}50%{border-color:#976222;background:#ffe6a0;box-shadow:inset 0 0 0 2px #d99a35}}
+@media(prefers-reduced-motion:reduce){#game[data-bulb-guide=true] #target,#game[data-bulb-guide=true] #bambooDirection:not([hidden]),#interact[data-bulb-ready=true]:not(:disabled),#bambooCircuit[data-bamboo-step=power] #bambooPower,#bambooCircuit[data-bamboo-step=done] #bambooNext,#bambooCircuit[data-bamboo-step=rotate] .bamboo-tile[data-next-tile=true]{animation:none;outline:2px solid #d9a33d;outline-offset:2px}}
