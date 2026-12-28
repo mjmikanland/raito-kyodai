@@ -11,6 +11,16 @@ export function readParty(save){
  return {joined,hero,rider};
 }
 export const leaderAvailable=(id,mikan,ugbeats,kawa)=>Number.isInteger(id)&&(id===0||id===1||id===2&&mikan||id===3&&ugbeats||id===4&&kawa);
+// A Three.js group starts visible, even when not in the active cast.
+export function setSiblingPresence(view,actor,driving){
+ const visible=Boolean(actor)&&!driving;
+ view.pivot.visible=visible;
+ if(!visible){
+  view.point.intensity=0;view.glow.visible=false;
+  for(const heart of view.hearts)heart.visible=false;
+ }
+ return visible;
+}
 export const coreOrder=(hero,joined)=>hero>=3?(joined?[0,1,2]:[0,1]):partyOrder(hero,joined);
 export function partyOrder(hero,joined){return [hero,...(joined?[0,1,2]:[0,1]).filter(i=>i!==hero)];}
 export function followParty(follower,leader,slot,count,dt){
