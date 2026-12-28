@@ -12,7 +12,7 @@ import {ROPE,ropeHeight} from './tightrope.mjs';
 import {HEART_D,heartMotion,siblingKiss} from './kiss-hearts.mjs?v=117';
 import {mikanHeart} from './mikan-face.mjs';
 import {SIGN_HEIGHT,SIGN_PAD,signTextureWidth,visibleSignBox} from './roof-sign.mjs?v=68';
-import {OUTSIDE_SIBLING_SCALE} from './party.mjs?v=97';
+import {OUTSIDE_SIBLING_SCALE,setSiblingPresence} from './party.mjs?v=144';
 import {buildFarmWorld} from './farm-world.mjs?v=123';
 import {TOWERS,towerBars,TRANSMISSION,SUBSTATION_TERMINAL} from './pylons.mjs?v=70';
 import {WIND} from './renewables.mjs?v=66';
@@ -522,7 +522,7 @@ export function world(canvas){
  const lampTex=new T.CanvasTexture(lampCanvas);lampTex.colorSpace=T.SRGBColorSpace;
  const toonNames=['light','left'],toonColors=[0xeb4241,0x179fea];
  const actors=toonNames.map((id,i)=>{
-  const pivot=new T.Group();pivot.scale.setScalar(OUTSIDE_SIBLING_SCALE);scene.add(pivot);
+  const pivot=new T.Group();pivot.visible=false;pivot.scale.setScalar(OUTSIDE_SIBLING_SCALE);scene.add(pivot);
   const basic=new T.Group();pivot.add(basic);
   mesh(S,0,1.92,0,.68,.62,.58,0xffdb33,basic);mesh(S,0,1.18,0,.42,.32,.33,0xffce9f,basic);mesh(S,0,.66,0,.38,.37,.26,toonColors[i],basic);
   for(const x of [-.18,.18])mesh(S,x,.18,0,.13,.21,.19,toonColors[i],basic);
@@ -707,7 +707,8 @@ export function world(canvas){
   visitors(cast.residents.filter(a=>a.kind==='visitor'),camera.position);
   if(bakeryDoor)bakeryDoor.position.z=BAKERY.bz+(bakeryDoorOpen(cast.residents)?1.40:0);
   for(const [id,a] of actors.entries()){
-   const actor=cast.actors.find(p=>p[0]===id)?.[1],level=bambooLampLevel(actor,cast.bamboo,w,driving,cast.skate.active);
+   const actor=cast.actors.find(p=>p[0]===id)?.[1];
+   const present=setSiblingPresence(a,actor,driving),level=present?bambooLampLevel(actor,cast.bamboo,w,driving,cast.skate.active):0;
    a.point.intensity=level*21;a.glow.visible=level>0;a.glow.material.opacity=level*.54;
   }
   for(const [id,actor] of cast.actors)if(id<2){

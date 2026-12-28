@@ -51,7 +51,7 @@ import {SKATE,SKATE_JOB,skateAvailable,newSkate,skateStep} from './skate.mjs?v=6
 import {weatherAt,gridMode,hasPower,STORM_AT,SECOND_STRIKE_DELAY_MS,secondStorm,weatherMessage} from './weather.mjs?v=94';
 import {createIntroRoom} from './lab-intro.mjs?v=136';
 import {RESIDENTS,nearbyResident,residentPoses} from './residents.mjs?v=63';
-import {characterNames as names,readParty,coreOrder,leaderAvailable,followParty,ORANGE_RIDER} from './party.mjs?v=141';
+import {characterNames as names,readParty,coreOrder,leaderAvailable,followParty,ORANGE_RIDER} from './party.mjs?v=144';
 import {LAB_ID,MISSION_ORDER,missionNumber,requiredMission,atLab,labYardMove} from './patrol-sequence.mjs?v=64';
 import {guideAngle} from './patrol-guide.mjs?v=138';
 import {dragOrbit,smoothAngle} from './orbit.mjs?v=19';
@@ -59,7 +59,7 @@ import {heading,walkStep} from './walk.mjs?v=10';
 import {stickVector,stickWalk} from './stick.mjs?v=50';
 import {JOBS,freshJob,triggers,activate,phase,inWindow} from './patrol-jobs.mjs?v=101';
 import {X,X_EAST,Z,ROADS_X,ROADS_Z,SPOTS,SCENERY,sceneryStyle,START,GARAGE,canStand,move,nearest,LAB_POWER_BOX} from './town-data.mjs?v=141';
-import {world} from './town-world.mjs?v=142';
+import {world} from './town-world.mjs?v=144';
 import {isoWorld} from './town-iso.mjs?v=142';
 const $=s=>document.getElementById(s),key=PATROL_SAVE_KEY;
 const kawakichiRecruitTest=isPlaytest(globalThis.location?.search)&&new URLSearchParams(location.search).get('scenario')==='kawakichi-recruit';
