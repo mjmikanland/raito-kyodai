@@ -1,5 +1,5 @@
 import {BAMBOO_ID} from './bamboo.mjs?v=23';
-import {SPOTS,canStand} from './town-data.mjs?v=115';
+import {SPOTS,canStand} from './town-data.mjs?v=132';
 export const LAB_ID=0;
 export const MISSION_ORDER=Object.freeze([BAMBOO_ID,LAB_ID,1,2,3,4]);
 export const missionNumber=id=>MISSION_ORDER.indexOf(id)+1;

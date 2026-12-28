@@ -11,7 +11,7 @@ export function spendSoupVeg(farm,picks,power){
  for(const id of picks)counts[id]--;
  return {...farm,counts};
 }
-export const kitchenTrial=search=>isPlaytest(search)&&['kitchen','kitchen-farm'].includes(new URLSearchParams(search).get('scenario'));
+export const kitchenTrial=search=>isPlaytest(search)&&['kitchen','kitchen-farm','onigiri','onigiri-farm'].includes(new URLSearchParams(search).get('scenario'));
 const POUR_MS=1400;
 export function bindKitchenSoup(panel,{state,snapshot,isFridgeOpen,showFridge,beginKettle,hasHotWater,cook,onMeal,onReset,ping}){
  const $=id=>panel.querySelector('#'+id), note=$('soupHint'), picksEl=$('soupPicks'), start=$('soupStart'), boil=$('soupBoil'),

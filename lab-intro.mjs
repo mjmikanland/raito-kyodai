@@ -145,7 +145,7 @@ export function createIntroRoom(dialog,{onClear,onExit,onExperiment,onPickup,onO
    dialog.dataset.speech='false';dialog.dataset.solo=String(solo());dialog.dataset.room='dark';chapter.textContent=repair?'研究所の 復旧ミッション':'はじまり';title.textContent='まっくらな けんきゅうじょ';
    spare.hidden=true;bench.hidden=true;if(orange)orange.hidden=true;button.textContent='スイッチ';button.setAttribute('aria-pressed','false');
    door.textContent='カギが かかっている';door.setAttribute('aria-disabled','true');
-   message.textContent='あたりは まっくら。まるい かべのスイッチを さがそう。';
+   message.textContent='あたりは まっくら。まるい かべの\nスイッチを さがそう。';
    point(lead,state.x,state.y);point(friend,state.bx,state.by);
    panel.hidden=!(repair);button.hidden=repair;
    knife.hidden=false;knife.disabled=false;knife.setAttribute('aria-pressed','true');fuse.hidden=true;

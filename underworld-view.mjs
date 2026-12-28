@@ -1,9 +1,10 @@
 import {SIBLING_SIZE_FACTOR} from './sibling-size.mjs';
 import {drawCaveMikan} from './underworld-mikan.mjs?v=81';
-import {BOSS,BOSS_ENTRY,LIGHT_GATE,RESCUE_GATE,COURSES,canTakeCaveBulb,canInstallCaveBulb,ROCKS,STAFF,FRIEND,MIKAN_CAGE,JELLIES,TRAINING,UFO_HOME,isPractice,fireState,isCombat,REMATCH_RANGE,canTakePlasma,canPlacePlasma} from './underworld.mjs?v=122';
+import {BOSS,BOSS_ENTRY,LIGHT_GATE,RESCUE_GATE,COURSES,canTakeCaveBulb,canInstallCaveBulb,ROCKS,STAFF,FRIEND,MIKAN_CAGE,JELLIES,TRAINING,UFO_HOME,isPractice,fireState,isCombat,REMATCH_RANGE,canTakePlasma,canPlacePlasma} from './underworld.mjs?v=125';
 import {STATION,sine} from './stage3-lab.mjs?v=92';
 import {RADIO} from './stage3-radio.mjs?v=88';
 import {CAVE_BULB,CAVE_SOCKET,PLASMA,PLASMA_CORNER,LED,plasmaFrame} from './stage-light-props.mjs?v=122';
+import {PRACTICE_OUTLINE,PRACTICE_END,TREADS,STEP_DEPTH,STEP_RISE,STEP_COUNT,STAIR_X,STAIR_W,TOP,practiceFloor,lightsRemaining} from './stage3-route.mjs?v=125';
 const TAU=Math.PI*2;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const stones=['#44445d','#4e4c67','#55536e','#49495f','#5a556b'];
@@ -20,7 +21,35 @@ function meshCourse(training){
   push([[a,y,c],[a,t,c],[b,t,c],[b,y,c]],palette[1],null,wall);
   push([[a,y,e],[a,t,e],[b,t,e],[b,y,e]],palette[2],null,wall);
  }
- const zones=COURSES[training?1:0];
+ if(training){
+  // Exact outer boundary: no wall cuts through the elbow between the two halls.
+  for(const [i,[ax,az]] of PRACTICE_OUTLINE.entries()){
+   const [bx,bz]=PRACTICE_OUTLINE[(i+1)%PRACTICE_OUTLINE.length],dx=bx-ax,dz=bz-az,length=Math.hypot(dx,dz),n=Math.ceil(length/3.4);
+   const cuts=[...Array.from({length:n+1},(_,j)=>j/n),...TREADS.map(({z})=>dz?(z-az)/dz:-1).filter(t=>t>0&&t<1)].sort((a,b)=>a-b);
+   for(let j=0;j<cuts.length-1;j++){
+    const fraction=cuts[j+1]-cuts[j];if(fraction<.0001)continue;
+    const k=(cuts[j]+cuts[j+1])/2,x=ax+dx*k,z=az+dz*k,h=5.2+.38*Math.sin(i+j*2);
+    const nx=dz/length,nz=-dx/length,base=practiceFloor(x-nx*.16,z-nz*.16);
+    const wx=x+nx*.47,wz=z+nz*.47;
+    box(wx,wz,dx?Math.abs(dx)*fraction:.92,dz?Math.abs(dz)*fraction:.92,h,['#506477','#354b58','#2b404d'],base,true);
+    if(j%3===1)props.push([x-nx*.72,z-nz*.72,1.5,i%2?'amethyst':'teal']);
+   }
+  }
+  for(let x=-13;x<25;x+=3.2)for(let z=3.5;z<19;z+=3.1)
+   push([[x,0,z],[Math.min(x+3.2,25),0,z],[Math.min(x+3.2,25),0,Math.min(z+3.1,19)],[x,0,Math.min(z+3.1,19)]],'#48596d','#314a5760');
+  for(const {n,h,z} of TREADS){
+   const d=n===STEP_COUNT?z-PRACTICE_END:STEP_DEPTH;
+   const start=faces.length;
+   box(STAIR_X,z-d/2,STAIR_W,d,STEP_RISE,['#67818b','#344d60','#456276'],h-STEP_RISE);
+   for(const face of faces.slice(start))face.stair=true;
+   const l=STAIR_X-STAIR_W*.5,r=STAIR_X+STAIR_W*.5;
+   push([[l,h+.013,z-.20],[r,h+.013,z-.20],[r,h+.013,z-.06],[l,h+.013,z-.06]],'#e1c895',null);
+   faces.at(-1).stair=true;
+  }
+  for(const x of [4,9,14,18])props.push([x,11.5,0,'pebble']);
+  return {faces,props};
+ }
+ const zones=COURSES[0];
  for(let i=0;i<zones.length;i++){
   const [a,b,n,s]=zones[i];
   for(let x=a;x<b;x+=3.2)for(let z=n;z<s;z+=3.2){
@@ -91,10 +120,10 @@ export function underworldView(canvas){
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
   ctx.setTransform(res,0,0,res,0,0);
   const sa=Math.sin(a),ca=Math.cos(a),dist=10.8,lift=5.8;
-  const aim={x:s.p.x,z:s.p.z};
+  const aim={x:s.p.x,z:s.p.z,y:training?practiceFloor(s.p.x,s.p.z):0};
   if(!eye||old!==s||Math.hypot(aim.x-eye.x,aim.z-eye.z)>12){eye={...aim};old=s;}
-  else{const k=1-Math.exp(-dt*9);eye.x+=(aim.x-eye.x)*k;eye.z+=(aim.z-eye.z)*k;}
-  const ex=eye.x-sa*dist,ez=eye.z+ca*dist,ey=lift;
+  else{const k=1-Math.exp(-dt*9);eye.x+=(aim.x-eye.x)*k;eye.z+=(aim.z-eye.z)*k;eye.y+=(aim.y-eye.y)*k;}
+  const ex=eye.x-sa*dist,ez=eye.z+ca*dist,ey=lift+eye.y;
   const slope=.31,cp=Math.cos(slope),sp=Math.sin(slope),f=Math.min(h*.95,w*1.40),cx=w*.5,cy=h*.43;
   const view=([x,y,z])=>{const px=x-ex,pz=z-ez,py=y-ey,z0=px*sa-pz*ca;return [px*ca+pz*sa,py*cp+z0*sp,z0*cp-py*sp];};
   const screen=p=>[cx+p[0]*f/p[2],cy-p[1]*f/p[2],p[2]];
@@ -128,7 +157,7 @@ export function underworldView(canvas){
   }
   const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,training?'#0c1b27':'#100f23');sky.addColorStop(.55,training?'#284653':'#292337');sky.addColorStop(1,'#141a2e');
   ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-  const floor=[],depth=[];
+  const floor=[],depth=[],stairs=[];
   for(const item of layout.faces){
    const {x:X,z:Z}=item;
    if(Math.hypot(X-eye.x,Z-eye.z)>68)continue;
@@ -138,16 +167,16 @@ export function underworldView(canvas){
    const material=(training?'lab-':'vault-')+(item.stroke?'floor':'wall');
    const palette=training?['#42606c','#435964','#40525e','#4d6060','#495e67']:['#4e465e','#55475c','#57485b','#514557','#524659'];
    const color=item.stroke?palette[Math.abs(Math.floor(X*13+Z*3))%5]:item.fill;
-   (item.stroke?floor:depth).push([d,()=>shape(item.points,color,item.stroke,material)]);
+   (item.stair?stairs:item.stroke?floor:depth).push([d,()=>shape(item.points,color,item.stroke,item.stair?null:material)]);
   }
-  floor.sort((a,b)=>b[0]-a[0]);floor.forEach(([,fn])=>fn());
+  floor.sort((a,b)=>b[0]-a[0]);floor.forEach(([,fn])=>fn());stairs.sort((a,b)=>b[0]-a[0]);stairs.forEach(([,fn])=>fn());
   function glow(x,y,r,color){if(r<=0)return;const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,color);gr.addColorStop(1,'#0000');ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,r*2,r*2);}
   function sprite(x,z,y,fn){const q=project(x,y,z);if(!q||q[0]<-w||q[0]>w*2||q[1]<-h||q[1]>h*2)return;depth.push([q[2],()=>fn(q[0],q[1],f/q[2])]);}
   function oval(x,y,a,b,color){ctx.beginPath();ctx.ellipse(x,y,Math.max(.05,a),Math.max(.05,b),0,0,TAU);ctx.fillStyle=color;ctx.fill();}
   function prop(name,x,y,width){const im=art[name];if(!ready(im))return false;const ht=width*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,x-width/2,y-ht,width,ht);return true;}
   function diamond(x,y,k,col){ctx.beginPath();ctx.moveTo(x,y-k);ctx.lineTo(x+k*.54,y);ctx.lineTo(x,y+k);ctx.lineTo(x-k*.54,y);ctx.closePath();ctx.fillStyle=col;ctx.fill();}
   for(const [x,z,k,type] of layout.props){
-   sprite(x,z,0,(u,v,m)=>{
+   sprite(x,z,training?practiceFloor(x,z):0,(u,v,m)=>{
     if(type==='pebble'){oval(u,v,Math.min(18,m*.39),m*.11,'#f8d79180');return;}
     const a=Math.min(w*.33,k*m),p=v-a*.65,col=type==='fire'?'#ff994f':type==='teal'?'#83e3d5':'#c09cf2';
     glow(u,p,a*1.1,col+'4a');
@@ -243,11 +272,11 @@ export function underworldView(canvas){
   const lamps=training?[[-10,9],[10,1],[-9,-10]]:[[-9,14],[8,5],[-11,-20],[7,-36],[-9,-51],[7,-75],[-7,-87],[7,-105],[-9,-116]];
   for(const [wx,wz] of lamps)sprite(wx,wz,.16,(x,y,m)=>glow(x,y,Math.min(95,m*2.4),training?'#62cfbe48':'#b38af74b'));
   function item(p,y,col,draw){sprite(p.x,p.z,y+.13*Math.sin(s.t*4),(u,v,m)=>{glow(u,v,m*1.1,col+'73');draw(u,v,m);});}
-  if(training)sprite(UFO_HOME.x,UFO_HOME.z,0,(x,y,m)=>{
+  if(training)sprite(UFO_HOME.x,UFO_HOME.z,TOP,(x,y,m)=>{
    const r=Math.min(m,60),lift=r*(1.9+.13*Math.sin(s.t*2.2)),v=y-lift;
-   glow(x,v,r*4,'#b6ffe48c');
-   ctx.beginPath();ctx.moveTo(x-r*.72,v);ctx.lineTo(x+r*.72,v);ctx.lineTo(x+r*1.32,y);ctx.lineTo(x-r*1.32,y);ctx.closePath();ctx.fillStyle='#9ef4bf4c';ctx.fill();
-   oval(x,y,r*1.3,r*.27,'#afffd380');
+   const unlocked=lightsRemaining(s)===0;glow(x,v,r*4,unlocked?'#b6ffe48c':'#adbdc451');
+   ctx.beginPath();ctx.moveTo(x-r*.72,v);ctx.lineTo(x+r*.72,v);ctx.lineTo(x+r*1.32,y);ctx.lineTo(x-r*1.32,y);ctx.closePath();ctx.fillStyle=unlocked?'#9ef4bf4c':'#99a9c02c';ctx.fill();
+   oval(x,y,r*1.3,r*.27,unlocked?'#afffd380':'#b1bad447');
    if(prop('ufo',x,v+r*.62,r*3.75)){propSign('UFO',x,v-r*1.36,r);return;}
    oval(x,v+r*.2,r*1.72,r*.44,'#74bec2');
    oval(x,v-r*.20,r*.91,r*.64,'#b8f2ff');oval(x-r*.22,v-r*.43,r*.39,r*.20,'#e4fbff');
@@ -278,8 +307,8 @@ export function underworldView(canvas){
    ctx.fillStyle='#73e3cc';ctx.fillRect(x+r*.13,top+r*.23,r*.56,r*.19);
    for(let i=0;i<3;i++)oval(x-r*.37,top+r*(.53+i*.13),r*.21,r*.028,'#c5a276');
   });
-  if(training)TRAINING.forEach((p,i)=>{if(!s.train.has(i))item(p,1.1,'#90e8dc',(x,y,m)=>{if(!prop('crystal',x,y+m*.34,m*.75))diamond(x,y,m*.45,'#b0ffee');});});
-  if(training&&s.friend)sprite(s.buddy.x+.88,s.buddy.z+1,0,(x,y,m)=>drawCaveMikan(ctx,x,y,m,s.t,s.moving,s.t-joinedAt,1,0,mikanCycle,(mikanRate-1.55)/.60));
+  if(training)TRAINING.forEach((p,i)=>{if(!s.train.has(i))item(p,1.1+practiceFloor(p.x,p.z),'#90e8dc',(x,y,m)=>{if(!prop('crystal',x,y+m*.34,m*.75))diamond(x,y,m*.45,'#b0ffee');});});
+  if(training&&s.friend)sprite(s.buddy.x+.88,s.buddy.z+1,training?Math.max(practiceFloor(s.buddy.x+.88,s.buddy.z+1), (s.buddy.y??0)-.15):0,(x,y,m)=>drawCaveMikan(ctx,x,y,m,s.t,s.moving,s.t-joinedAt,1,0,mikanCycle,(mikanRate-1.55)/.60));
   if(!training){
    if(!s.staff)item(STAFF,1.15,'#ffd66c',(x,y,m)=>{if(prop('staff',x,y+m*.58,m*.75))return;ctx.lineWidth=Math.max(2,m*.13);ctx.strokeStyle='#ffcb7e';ctx.beginPath();ctx.moveTo(x-m*.32,y+m*.46);ctx.lineTo(x+m*.27,y-m*.43);ctx.stroke();diamond(x+m*.28,y-m*.42,m*.25,'#fff6bf');});
    JELLIES.forEach((p,i)=>{if(!s.used.has(i))item(p,.47,'#efa16f',(x,y,m)=>{if(prop('jelly',x,y+m*.22,m*.75))return;oval(x,y,m*.36,m*.27,'#fb9c73');oval(x-m*.08,y-m*.10,m*.14,m*.07,'#ffe4b4');});});
@@ -340,9 +369,10 @@ export function underworldView(canvas){
   });
   for(const [id,p] of [[1,s.buddy],[0,s.p]]){
    const im=heroes[id];
-   sprite(p.x,p.z,0,(x,y,m)=>{
+   sprite(p.x,p.z,training?(p.y??0):0,(x,y,m)=>{
     const height=m*3.93*SIBLING_SIZE_FACTOR,ww=height*176/214;
-    oval(x,y,m*.60*SIBLING_SIZE_FACTOR,m*.22*SIBLING_SIZE_FACTOR,'#0d102f80');
+    const foot=training?project(p.x,practiceFloor(p.x,p.z),p.z):null;
+    oval(foot?.[0]??x,foot?.[1]??y,m*.60*SIBLING_SIZE_FACTOR,m*.22*SIBLING_SIZE_FACTOR,'#0d102f80');
     if(!id&&s.inv>0&&Math.floor(s.t*12)%2)ctx.globalAlpha=.55;
     const col=(Math.round((s.face-a)/ (Math.PI/4))+12)%8,row=s.moving?(Math.sin(s.t*12+id)<0?1:2):0;
     if(ready(im))ctx.drawImage(im,col*176,row*214,176,214,x-ww*.5,y-height*.92,ww,height);

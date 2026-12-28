@@ -1,3 +1,5 @@
+import {PRACTICE_ZONES,UFO_HOME,TOP,STEP_COUNT,TRAINING,LIGHT_TOTAL,lightsRemaining,practiceFloor,movePractice} from './stage3-route.mjs?v=125';
+export {UFO_HOME,TRAINING};
 import {CAVE_BULB,CAVE_SOCKET,PLASMA,PLASMA_CORNER,PLASMA_MAX} from './stage-light-props.mjs?v=122';
 export const OLD_BOSS={x:0,z:-52};
 export const BOSS={x:0,z:-117};
@@ -40,13 +42,12 @@ export const victoryLine='やったー！魔王をやっつけたぞー';
 export const isCombat=s=>s?.mode==='battle'||s?.mode==='rematch';
 export const rematchUnlocked=(returned,requestsDone)=>returned===true&&requestsDone===true;
 export function rematchTrial(search=''){const q=new URLSearchParams(search);return q.get('playtest')==='1'&&q.get('scenario')==='rematch';}
-export const UFO_HOME={x:4,z:-12.5};
 export const isPractice=s=>['training','trained','boarding'].includes(s?.mode);
-export const canBoardUfo=s=>['training','trained'].includes(s?.mode)&&distance(s.p,UFO_HOME)<=3.2;
+export const nearHomeUfo=s=>['training','trained'].includes(s?.mode)&&s.stairReached===STEP_COUNT&&s.grounded&&Math.abs((s.p.y??0)-TOP)<.06&&distance(s.p,UFO_HOME)<=3.2;
+export const canBoardUfo=s=>nearHomeUfo(s)&&lightsRemaining(s)===0;
 export function boardUfo(s){if(!canBoardUfo(s))return false;s.mode='boarding';s.moving=false;return true;}
-export const TRAINING=[{x:-7,z:8},{x:8,z:0},{x:0,z:-10}];
 const zones=[[-12,12,-4,20],[-5,5,-11,-4],[-16,16,-25,-11],[-6,6,-32,-25],[-15,15,-60,-32],[-6,6,-70,-60],[-13,13,-90,-70],[-6,6,-97,-90],[-15,15,-126,-97]];
-const practice=[[-13,13,-16,19]];
+const practice=PRACTICE_ZONES;
 export const ROCKS=[[-9,10,2.1], [8,8,1.55], [-13,-16,2.0], [11,-18,2.15], [-8,-22,1.55], [10,-44,2.2],[-10,-45,2.5],[-8,-76,2.3],[9,-83,1.8],[10,-109,2.2],[-10,-112,2.5]];
 export const COURSES=[zones,practice];
 export const retreatLine='なんと命は無事だった。急いで町に逃げよう';
@@ -60,7 +61,7 @@ export function walkable(x,z,training=false){
  return training||ROCKS.every(([rx,rz,r])=>Math.hypot(x-rx,z-rz)>r*.75+.34);
 }
 export function freshWorld(training=false){
- return {mode:training?'training':'explore',p:{...START_CAVE},buddy:{x:-1.8,z:15},t:0,face:0,moving:false,staff:false,friend:training,bulb:training?'installed':'floor',caveLitAt:null,plasma:'stand',plasmaPower:0,plasmaSetAt:null,cageOpenedAt:null,hp:3,used:new Set(),inv:0,pulse:0,hits:0,train:new Set(),monsters:[{x:-9,z:-17,home:-9,stun:0},{x:10,z:-21,home:10,stun:0}],battle:0,shield:0,shieldWave:-1,fireYaw:0,wave:-1};
+ return {mode:training?'training':'explore',p:{...START_CAVE,...(training?{y:0}:{})},buddy:{x:-1.8,z:15},t:0,face:training?Math.PI/2:0,grounded:true,vy:0,hopTime:0,stairReached:0,assist:false,moving:false,staff:false,friend:training,bulb:training?'installed':'floor',caveLitAt:null,plasma:'stand',plasmaPower:0,plasmaSetAt:null,cageOpenedAt:null,hp:3,used:new Set(),inv:0,pulse:0,hits:0,train:new Set(),monsters:[{x:-9,z:-17,home:-9,stun:0},{x:10,z:-21,home:10,stun:0}],battle:0,shield:0,shieldWave:-1,fireYaw:0,wave:-1};
 }
 export function freshRematch(){
  const s=freshWorld();
@@ -90,7 +91,8 @@ export function stepWorld(s,dt,x,z){
  if(s.mode==='defeat'||s.mode==='boarding'||s.mode==='victory')return '';
  const training=isPractice(s),p=s.p,v=6.7*dt/Math.max(1,Math.hypot(x,z));
  s.moving=Math.hypot(x,z)>.04;
- if(s.moving){
+ if(training)movePractice(s,Math.max(0,Math.min(.045,dt)),x,z,walkable);
+ else if(s.moving){
   s.face=Math.atan2(x,-z);
   for(const [dx,dz] of [[x*v,0],[0,z*v]]){
    const nx=p.x+dx,nz=p.z+dz;
@@ -100,11 +102,19 @@ export function stepWorld(s,dt,x,z){
   }
  }
  const q=s.buddy,tx=p.x-Math.sin(s.face)*1.65-.9,tz=p.z+Math.cos(s.face)*1.65;
- const k=Math.min(1,dt*5);q.x+=(tx-q.x)*k;q.z+=(tz-q.z)*k;
+ const k=Math.min(1,dt*5);
+ if(training){
+  const fx=(walkable(tx,tz,true)?tx:p.x),fz=(walkable(tx,tz,true)?tz:p.z);
+  const qx=q.x+(fx-q.x)*k,qz=q.z+(fz-q.z)*k;
+  if(walkable(qx,q.z,true))q.x=qx;
+  if(walkable(q.x,qz,true))q.z=qz;
+  const floor=practiceFloor(q.x,q.z);
+  q.y=floor+Math.max(0,(p.y??0)-practiceFloor(p.x,p.z))*.56;
+ }else{q.x+=(tx-q.x)*k;q.z+=(tz-q.z)*k;}
  if(training){
   let newShard=false;
   TRAINING.forEach((a,i)=>{if(distance(a,p)<1.55&&!s.train.has(i)){s.train.add(i);newShard=true;}});
-  if(s.train.size===3&&s.mode==='training'){s.mode='trained';return '3つの修行の光を 集めたよ！';}
+  if(s.train.size===LIGHT_TOTAL&&s.mode==='training'){s.mode='trained';return '3つの修行の光を 集めたよ！';}
   return newShard?'修行の光を あつめた！':'';
  }
  let note='';

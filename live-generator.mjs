@@ -1,4 +1,7 @@
 export const LIVE_STAGE=Object.freeze({x:-43,z:7.4,w:10,d:4});
+// The stage backdrop is on −Z. The sign and audience opening face +Z.
+export const LIVE_STAGE_FRONT=LIVE_STAGE.z+LIVE_STAGE.d/2;
+export const LIVE_AUDIENCE_Z=LIVE_STAGE_FRONT+3.25;
 export const LIVE_GENERATOR=Object.freeze({x:-36,z:6.6,reach:3,name:'ブロリーズの ライブ会場'});
 export const LIVE_READY='発電機ミッション：ライブに あかりを！';
 export const LIVE_START='はつでんきを うごかす';

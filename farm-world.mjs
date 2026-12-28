@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {FARM,CROPS,RICE,CHANNEL,FIELD_PATHS,cropRows} from './farm.mjs?v=66';
+import {FARM,CROPS,RICE,CHANNEL,FIELD_PATHS,cropRows,irrigationProgress} from './farm.mjs?v=123';
 
 export function buildFarmWorld(scene,paint){
  const farm=new T.Group();scene.add(farm);
@@ -20,8 +20,8 @@ export function buildFarmWorld(scene,paint){
  const cx=(CHANNEL.x0+CHANNEL.x1)/2,cw=CHANNEL.x1-CHANNEL.x0;
  block(cx,.065,CHANNEL.z,cw,.12,1.05,0x877e61);
  const water=new T.Group();farm.add(water);water.visible=false;
- block(cx,.16,CHANNEL.z,cw,.13,.65,0x78b9be,water);
- block(r.x,.161,r.z,r.w-.34,.10,r.d-.34,0x8abbbb,water);
+ const flow=block(cx,.16,CHANNEL.z,cw,.13,.65,0x78b9be,water);
+ const paddy=block(r.x,.161,r.z,r.w-.34,.10,r.d-.34,0x8abbbb,water);
  const ripples=Array.from({length:9},(_,i)=>block(80,.226,r.z,.62+i%3*.16,.007,.042,0xc7e1ce,water));
  const gate=block(CHANNEL.x0+.65,.44,r.z,.15,.65,.90,0xa97554);
  for(const sign of [-1,1])block(CHANNEL.x0+.65,.39,r.z+sign*.46,.13,.69,.13,0xba8c60);
@@ -49,14 +49,18 @@ export function buildFarmWorld(scene,paint){
  block(94.4,.27,30.0,.70,.48,.64,0xad7b55);
  block(94.4,.49,30.0,.76,.09,.7,0xd1a871);
  return (t,cast,calm)=>{
-  water.visible=cast.wet;gate.position.y=cast.wet?.92:.44;
+  const {channel,paddy:fill}=irrigationProgress(cast.wet,calm?Infinity:cast.irrigationAge);
+  water.visible=cast.wet;gate.position.y=.44+.48*Math.min(1,channel*4);
+  flow.visible=channel>0;flow.scale.x=cw*channel;flow.position.x=CHANNEL.x0+flow.scale.x/2;
+  paddy.visible=fill>0;paddy.scale.x=(r.w-.34)*fill;paddy.position.x=r.x-(r.w-.34)/2+paddy.scale.x/2;
   for(let i=0;i<ripples.length;i++){
    const l=ripples[i],f=(i*.37+(calm?0:t*.36))%1;
+   l.visible=i<3?channel===1:fill===1;
    l.position.x=i<3?CHANNEL.x0+f*cw:r.x+r.w*(f-.5)*.84;
    l.position.z=i<3?r.z+(i-1)*.16:r.z+Math.sin(i*2.1)*2.6;
   }
   for(const {c,bed,sprouts,produce} of crops){
-   bed.visible=cast.wet;const ready=cast.ready.includes(c.id);
+   bed.visible=c===r?fill>0:cast.wet;const ready=cast.ready.includes(c.id);
    for(const a of sprouts)a.scale.y=ready?1:.37;
    for(const a of produce)a.visible=ready;
   }

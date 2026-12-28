@@ -28,13 +28,30 @@ export function readFarm(raw,hydroOn,now=Date.now()){
   const n=raw?.counts?.[id];
   if(Number.isSafeInteger(n)&&n>0)counts[id]=n;
  }
- return {since,picked,counts};
+ return {since,picked,counts,...(raw?.onigiriMade===true?{onigiriMade:true}:{})};
 }
 export const cropReady=(farm,id,now)=>farm.since>0&&now-(farm.picked[id]??farm.since)>=GROW_MS;
+export const riceHarvested=farm=>!!(farm?.onigiriMade||farm?.picked?.rice!==undefined||farm?.counts?.rice>0);
+export const onigiriPending=farm=>farm?.counts?.rice>0&&farm.onigiriMade!==true;
+export function cookOnigiri(farm,power){
+ if(!power||!farm?.since||!Number.isSafeInteger(farm.counts?.rice)||farm.counts.rice<1)return null;
+ return {...farm,onigiriMade:true,counts:{...farm.counts,rice:farm.counts.rice-1}};
+}
+export function irrigationProgress(wet,age=Infinity){
+ if(!wet)return {channel:0,paddy:0};
+ const clamp=x=>Math.min(1,Math.max(0,x));
+ return {channel:clamp(age/1.75),paddy:clamp((age-1.5)/1.7)};
+}
 export const farmAt=p=>CROPS.filter(c=>Math.hypot(p.x-c.x,p.z-c.z)<=c.reach).sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0]??null;
 export function harvestCrop(farm,id,now){
  if(!CROPS.some(c=>c.id===id)||!cropReady(farm,id,now))return farm;
  return {...farm,picked:{...farm.picked,[id]:now},counts:{...farm.counts,[id]:(farm.counts[id]??0)+1}};
+}
+export function fieldExitWaypoint(p,target){
+ const x=riverX(FIELD_BRIDGE),near=Math.abs(p.z-FIELD_BRIDGE)<1.15;
+ if(p.x<=riverX(p.z)-RIVER.half-.6)return target;
+ if(!near&&p.x<=riverX(p.z))return target;
+ return {x:x+(near?-1:1)*(RIVER.half+1.5),z:FIELD_BRIDGE,name:'川を わたる はし',reach:.8};
 }
 export function fieldWaypoint(p,target){
  const x=riverX(FIELD_BRIDGE);

@@ -1,4 +1,4 @@
-import {ROADS_X,ROADS_Z} from './town-data.mjs?v=115';
+import {ROADS_X,ROADS_Z} from './town-data.mjs?v=132';
 // Paint layers are shared by both renderers. No road or collision geometry changes.
 export const roadColors=[0xb4978d,0xd2ab91,0xf3cfac,0xe9b9a2,0xc7a59a,0xa8847f,0xbb9aa1,0xffe6bd];
 const layers=roadColors.map(()=>[]);

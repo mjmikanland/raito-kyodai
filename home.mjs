@@ -1,29 +1,32 @@
 import {nextKitchenVisit,kitchenOptions} from './home-state.mjs?v=84';
-import {bindKitchenSoup} from './kitchen-soup.mjs?v=112';
+import {bindKitchenSoup} from './kitchen-soup.mjs?v=123';
 import {bindToastGame} from './toast-game.mjs?v=112';
-export function bindHome(dialog,{state,toggle,ping,reunion,recruit,rainSeen,showBreaker,soupSnapshot,makeSoup}){
+export function bindHome(dialog,{state,toggle,ping,reunion,recruit,rainSeen,showBreaker,soupSnapshot,makeSoup,riceSnapshot=()=>({ready:false,count:0}),makeOnigiri=()=>false}){
  const $=id=>dialog.querySelector('#'+id), fridge=$('homeFridge'), breaker=$('homeBreaker'),
   microwave=$('homeMicro'), kettle=$('homeKettle'), drinks=$('homeDrinks'), status=$('homeStatus');
  const joinedScene=dialog.ownerDocument.getElementById('leftJoinedScene'), joinedNext=dialog.ownerDocument.getElementById('leftJoinedNext');
+ const ricePanel=$('homeOnigiri'),riceButton=$('onigiriCook'),riceHint=$('onigiriHint');
  const kitchen=$('homeKitchen'),choices=$('homeHotChoices'),mealScene=$('homeMealScene'),mealHeading=$('homeMealTitle');
  let visit=0,open=false,job='',timer=0,model=null,loading=false,hotWater=false,meal='',lastMeal='';
  const meals={
+  onigiri:['ふたりで おにぎり','らいととれふとが、畑のおこめで作ったおにぎりを食べている。','「いただきます！」 ほかほかの おにぎりを ふたりで ぱくっ。'],
   vegetable:['ふたりで やさいスープ','らいととれふとが、はたけのやさいで つくったスープを のんでいる。','「おいしい！」 はたけの やさいで つくった スープを、ふたりで いただきます。'],
   soup:['ふたりで スープ','らいととれふとが マグカップで スープを のむところ。','ふーっ。あったかい スープを ふたりで のんだよ。'],
   noodles:['ふたりで ラーメン','カップめんに おゆを そそぎ、らいととれふとが ラーメンを たべるところ。','おゆを そそいで、できあがり。ふたりで ラーメンを いただきます！']
  };
  function showMeal(kind){
-  if(!dialog.open||!hotWater||!state().power||job||meal||!meals[kind])return;
+  if(!dialog.open||(!hotWater&&kind!=='onigiri')||!state().power||job||meal||!meals[kind])return;
   meal=lastMeal=kind;kitchen.hidden=true;
   const [title,alt,note]=meals[kind];
   mealHeading.textContent=title;$('homeMealArtTitle').textContent=alt;$('homeMealWords').textContent=note;
   mealScene.dataset.meal=kind==='vegetable'?'soup':kind;mealScene.hidden=false;
-  mealHeading.focus({preventScroll:true});ping(kind==='noodles'?'noodle_slurp':kind==='vegetable'?'soup_ready':'drink');
+  mealHeading.focus({preventScroll:true});ping(kind==='noodles'?'noodle_slurp':kind==='vegetable'||kind==='onigiri'?'soup_ready':'drink');
  }
  function backToKitchen(){
   if(!meal)return;
   meal='';mealScene.hidden=true;mealScene.dataset.meal='';kitchen.hidden=false;
-  if(lastMeal==='vegetable'){speak('ごちそうさま！');$('soupStart').focus({preventScroll:true});}
+  if(lastMeal==='onigiri'){speak('ごちそうさま！');fridge.focus({preventScroll:true});}
+  else if(lastMeal==='vegetable'){speak('ごちそうさま！');$('soupStart').focus({preventScroll:true});}
   else{speak('おゆが あるよ。なにを つくる？');$(lastMeal==='soup'?'homeSoup':'homeNoodles').focus({preventScroll:true});}
  }
  function resetMeal(){
@@ -76,7 +79,12 @@ export function bindHome(dialog,{state,toggle,ping,reunion,recruit,rainSeen,show
   microwave.disabled=!!job||soup.active();kettle.disabled=!!job||soup.busy();
   toastButton.hidden=step!=='equipped'||(!soupSnapshot().ready&&visit<2);
   toastButton.disabled=!!job||soup.active();
-  toastGame.sync();soup.sync();
+  const rice=riceSnapshot();ricePanel.hidden=!rice.ready||soup.active();ricePanel.dataset.cooking=String(job==='rice');
+  riceButton.disabled=!power||!rice.count||!!job||!!meal||soup.active();
+  riceButton.textContent=job==='rice'?'おこめを たいているよ…':'おこめを たく';
+  const riceLine=job==='rice'?'ことこと…… すいはんきで おこめを たいているよ。':!power?alertPower():rice.count?'かごの おこめ：'+rice.count+'こ。 おにぎりを ふたつ つくろう。':'また たんぼで おこめを とってこよう。';
+  if(riceHint.textContent!==riceLine)riceHint.textContent=riceLine;
+  toastGame.sync();soup.sync();$('soupStart').disabled=job==='rice';
  }
  function flip(){
   const {supply}=state();
@@ -87,6 +95,16 @@ export function bindHome(dialog,{state,toggle,ping,reunion,recruit,rainSeen,show
   speak(power?'ピカッ！ じたくの でんきが ついたよ！'+(won?'　コイン ＋1！':''):'ブレーカーを さげたよ。じたくの でんきが きえた。');
   ping(power?'breaker_on':'breaker_off');if(power){ping('bulb_on',{volume:.62});if(won)ping('town_restore',{volume:.7});}
  }
+ riceButton.onclick=()=>{
+  if(!dialog.open||job||meal||soup.active()||!state().power||!riceSnapshot().count)return;
+  job='rice';sync();ping('confirm');speak('ピッ！ すいはんきの スイッチを いれたよ。');
+  timer=setTimeout(()=>{
+   if(job!=='rice')return;
+   job='';
+   if(!dialog.open||!state().power||!makeOnigiri()){sync();return;}
+   sync();showMeal('onigiri');
+  },2600);
+ };
  function setFridge(){open=!open;sync();speak(open?'':'れいぞうこを しめたよ。');ping(open?'fridge_open':'fridge_close');}
  function start(kind,recipe=false){
   if(job||meal||soup.busy()||kind==='micro'&&soup.active()||(!kitchenOptions(visit)[kind]&&!(recipe&&kind==='kettle')))return;
